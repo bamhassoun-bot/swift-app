@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d14">
+<title>Swift — Learn to Code</title>
+<style>
+:root{
+  --bg:#0d0d14; --card:#17173a; --surface:#13132a; --border:#2a2a50;
+  --text:#e8eaf6; --muted:#6b6b9a; --dim:#4a4a70;
+  --r1:#ff6b6b; --r2:#ffa94d; --r3:#ffd43b; --r4:#69db7c;
+  --r5:#4dabf7; --r6:#cc5de8; --r7:#f783ac; --r8:#a9e34b;
+  --r9:#66d9e8; --r10:#da77f2; --r11:#ff8787;
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#app{height:100%;display:flex;flex-direction:column;max-width:600px;margin:0 auto;position:relative}
+
+/* ── TOP BAR ── */
+#topbar{
+  padding:calc(var(--safe-top) + 10px) 16px 10px;
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+#topbar .back-btn{
+  width:40px;height:40px;border-radius:50%;background:var(--surface);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:18px;flex-shrink:0;
+}
+#topbar .unit-info{flex:1;min-width:0}
+#topbar .unit-num{font-size:10px;letter-spacing:2px;color:var(--muted);font-family:monospace}
+#topbar .unit-title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress-ring{flex-shrink:0;position:relative;width:36px;height:36px}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring .pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:700;font-family:monospace}
+
+/* ── HOME SCREEN ── */
+#home{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(var(--safe-bottom)+16px)}
+.home-hero{padding:28px 20px 20px;text-align:center}
+.home-hero .app-icon{font-size:48px;margin-bottom:10px}
+.home-hero h1{font-size:26px;font-weight:900;letter-spacing:-0.5px;margin-bottom:6px;
+  background:linear-gradient(135deg,#ff6b6b,#ffd43b,#69db7c,#66d9e8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.home-hero p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+.overall-bar{height:6px;background:var(--surface);border-radius:50%;overflow:hidden;margin:0 20px 6px}
+.overall-bar-fill{height:100%;border-radius:50%;background:linear-gradient(90deg,#ff6b6b,#ffd43b,#69db7c,#66d9e8);transition:width .5s}
+.overall-pct{font-size:11px;color:var(--muted);font-family:monospace;text-align:center;margin-bottom:20px}
+
+.continue-btn{
+  display:block;margin:0 20px 24px;padding:16px;border-radius:14px;
+  font-size:16px;font-weight:700;text-align:center;cursor:pointer;
+  border:none;transition:all .2s;letter-spacing:0.3px;
+}
+.section-label{font-size:10px;letter-spacing:3px;color:var(--muted);font-family:monospace;padding:0 20px 10px}
+.unit-list{padding:0 12px;display:flex;flex-direction:column;gap:8px}
+.unit-card{
+  background:var(--card);border-radius:14px;padding:14px 16px;
+  cursor:pointer;border:1.5px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  transition:all .18s;active:opacity:0.8;
+  -webkit-user-select:none;user-select:none;
+}
+.unit-card:active{transform:scale(0.98);opacity:0.9}
+.unit-card.done{border-color:currentColor}
+.unit-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.unit-meta{flex:1;min-width:0}
+.unit-num-small{font-size:9px;letter-spacing:2px;font-family:monospace;margin-bottom:2px}
+.unit-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit-sub{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit-dots{display:flex;gap:4px;margin-top:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border)}
+.dot.lit{background:currentColor}
+.unit-arrow{font-size:16px;color:var(--dim);flex-shrink:0}
+
+/* ── LEARN SCREEN ── */
+#learn{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Tab bar */
+.tab-bar{
+  display:flex;padding:10px 16px;gap:6px;flex-shrink:0;
+  background:var(--bg);border-bottom:1px solid var(--border);
+}
+.tab-pill{
+  flex:1;padding:8px 4px;border-radius:20px;font-size:12px;font-weight:600;
+  text-align:center;cursor:pointer;border:none;
+  background:var(--surface);color:var(--muted);transition:all .18s;
+}
+.tab-pill.active{color:#000}
+
+/* ── CONCEPTS VIEW ── */
+#concepts-view{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.concept-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 8px;flex-shrink:0;
+}
+.concept-counter{font-size:12px;color:var(--muted);font-family:monospace}
+.concept-progress{flex:1;height:4px;background:var(--surface);border-radius:50%;margin:0 12px;overflow:hidden}
+.concept-progress-fill{height:100%;border-radius:50%;transition:width .3s}
+
+.concept-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 20px}
+
+/* Concept card — THE LEARNING CARD */
+.concept-card{
+  background:var(--card);border-radius:20px;padding:22px 20px;
+  border:1px solid var(--border);margin-bottom:12px;
+}
+.concept-tag{
+  display:inline-block;font-size:10px;letter-spacing:2px;font-family:monospace;
+  padding:3px 10px;border-radius:20px;margin-bottom:12px;
+  background:currentColor;
+}
+.concept-tag span{color:var(--bg);mix-blend-mode:normal;display:block}
+.concept-title{font-size:20px;font-weight:800;line-height:1.2;margin-bottom:12px;letter-spacing:-0.3px}
+.concept-body{font-size:14px;color:#b0b4d0;line-height:1.8;margin-bottom:16px}
+
+/* KEY INSIGHT box */
+.insight-box{
+  background:rgba(255,255,255,0.04);border-radius:12px;padding:14px;
+  border-left:3px solid currentColor;margin-bottom:14px;
+}
+.insight-label{font-size:9px;letter-spacing:2px;font-family:monospace;margin-bottom:6px;opacity:0.7}
+.insight-text{font-size:13px;line-height:1.6;color:var(--text)}
+
+/* Code block */
+.code-wrap{border-radius:14px;overflow:hidden;margin-bottom:14px}
+.code-header{
+  padding:8px 14px;font-size:11px;font-family:monospace;letter-spacing:1px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,0.06);
+}
+.code-copy{font-size:12px;cursor:pointer;opacity:0.6;padding:2px 8px;
+  border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:transparent;
+  color:var(--text);transition:opacity .2s}
+.code-copy:active{opacity:1}
+.code-body{
+  background:#1a1a2e;padding:14px 16px;
+  font-family:"SF Mono","Courier New",monospace;font-size:13px;
+  line-height:1.7;overflow-x:auto;color:#a78bfa;
+  white-space:pre;
+}
+
+/* WHY IT MATTERS */
+.why-box{
+  background:rgba(255,255,255,0.03);border-radius:12px;padding:14px;margin-bottom:14px;
+}
+.why-label{font-size:9px;letter-spacing:2px;font-family:monospace;color:var(--muted);margin-bottom:6px}
+.why-text{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* REMEMBER box */
+.remember-box{
+  border-radius:12px;padding:14px;
+  background:linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));
+  border:1px solid rgba(255,255,255,0.1);
+}
+.remember-label{font-size:9px;letter-spacing:2px;font-family:monospace;margin-bottom:8px;opacity:0.7}
+.remember-text{font-size:14px;font-weight:600;line-height:1.5}
+
+/* Concept bottom nav */
+.concept-bottom{
+  padding:12px 16px calc(var(--safe-bottom)+10px);
+  display:flex;gap:8px;flex-shrink:0;
+  background:linear-gradient(to top, var(--bg) 80%, transparent);
+}
+.nav-btn{
+  flex:1;padding:14px;border-radius:14px;font-size:14px;font-weight:700;
+  border:none;cursor:pointer;transition:all .18s;
+}
+.nav-btn:active{transform:scale(0.97)}
+.nav-btn.prev{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
+.nav-btn.next{color:#000}
+
+/* ── FLASHCARDS VIEW ── */
+#flashcards-view{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 16px}
+
+.fc-counter{text-align:center;font-size:11px;color:var(--muted);font-family:monospace;margin-bottom:10px}
+.fc-progress{height:4px;background:var(--surface);border-radius:50%;overflow:hidden;margin-bottom:16px}
+.fc-progress-fill{height:100%;border-radius:50%;transition:width .3s}
+
+/* The flip card */
+.flip-container{flex:1;perspective:1200px;cursor:pointer;min-height:0}
+.flip-card{
+  width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,0,.2,1);
+}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--card);border-radius:24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 24px;border:1px solid var(--border);text-align:center;
+}
+.flip-face.back{transform:rotateY(180deg)}
+.flip-hint{font-size:10px;letter-spacing:2px;font-family:monospace;margin-bottom:16px;opacity:0.5}
+.flip-q{font-size:18px;font-weight:700;line-height:1.4;color:var(--text)}
+.flip-a{font-size:15px;line-height:1.7;font-family:"SF Mono","Courier New",monospace}
+.flip-tap{font-size:11px;color:var(--muted);margin-top:16px;opacity:0.5}
+
+/* Confidence buttons */
+.confidence-row{
+  display:flex;gap:8px;padding:12px 0 calc(var(--safe-bottom)+8px);flex-shrink:0;
+}
+.conf-btn{
+  flex:1;padding:13px 6px;border-radius:12px;border:none;cursor:pointer;
+  font-size:12px;font-weight:700;transition:all .18s;
+}
+.conf-btn:active{transform:scale(0.96)}
+.conf-again{background:rgba(229,83,75,0.2);color:#e5534b;border:1px solid rgba(229,83,75,0.3)}
+.conf-hard{background:rgba(255,169,77,0.2);color:#ffa94d;border:1px solid rgba(255,169,77,0.3)}
+.conf-good{background:rgba(105,219,124,0.2);color:#69db7c;border:1px solid rgba(105,219,124,0.3)}
+.conf-easy{background:rgba(77,171,247,0.2);color:#4dabf7;border:1px solid rgba(77,171,247,0.3)}
+.fc-shuffle{
+  background:var(--surface);border:1px solid var(--border);color:var(--muted);
+  border-radius:10px;padding:8px 14px;font-size:12px;cursor:pointer;
+  display:block;margin:0 auto 10px;
+}
+
+/* ── PRACTICE VIEW (active recall) ── */
+#practice-view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(var(--safe-bottom)+16px)}
+.practice-header{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6;text-align:center;padding:0 10px}
+.practice-q{
+  background:var(--card);border-radius:18px;padding:20px;margin-bottom:10px;
+  border:1px solid var(--border);
+}
+.practice-q-num{font-size:10px;letter-spacing:2px;font-family:monospace;margin-bottom:8px}
+.practice-q-text{font-size:15px;font-weight:600;line-height:1.45;margin-bottom:14px}
+.practice-opts{display:flex;flex-direction:column;gap:7px}
+.practice-opt{
+  padding:13px 16px;border-radius:12px;font-size:13px;text-align:left;
+  border:1.5px solid var(--border);background:var(--surface);color:var(--text);
+  cursor:pointer;transition:all .15s;font-weight:500;
+}
+.practice-opt:active{transform:scale(0.98)}
+.practice-opt.selected{font-weight:700}
+.practice-opt.correct{background:rgba(105,219,124,0.15);border-color:#69db7c;color:#69db7c}
+.practice-opt.wrong{background:rgba(229,83,75,0.12);border-color:#e5534b;color:#e5534b}
+.practice-exp{
+  margin-top:10px;padding:12px 14px;border-radius:10px;
+  background:rgba(255,255,255,0.04);font-size:12px;color:var(--muted);line-height:1.6;
+  display:none;
+}
+.practice-exp.show{display:block}
+.practice-next{
+  display:none;width:100%;padding:13px;margin-top:10px;border-radius:12px;
+  border:none;font-size:14px;font-weight:700;cursor:pointer;color:#000;
+}
+.practice-next.show{display:block}
+.practice-score{
+  background:var(--card);border-radius:18px;padding:24px;text-align:center;
+  border:1px solid var(--border);margin-bottom:16px;display:none;
+}
+.practice-score.show{display:block}
+.score-num{font-size:52px;font-weight:900;font-family:monospace}
+.score-msg{font-size:14px;color:var(--muted);margin-top:6px}
+.retry-btn{
+  padding:12px 24px;border-radius:12px;border:none;font-size:14px;font-weight:700;
+  cursor:pointer;margin-top:12px;background:var(--surface);color:var(--muted);
+  border:1px solid var(--border);
+}
+
+/* ── SWIPE GESTURE indicator ── */
+.swipe-hint{
+  font-size:11px;color:var(--dim);text-align:center;padding:8px 0;font-family:monospace;
+  letter-spacing:1px;
+}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:calc(var(--safe-bottom)+80px);left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(30,30,60,0.95);color:var(--text);padding:10px 20px;border-radius:20px;
+  font-size:13px;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;
+  backdrop-filter:blur(10px);border:1px solid var(--border);z-index:999;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── UTILITIES ── */
+.fade-in{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="back-btn" id="backBtn" onclick="goHome()">←</div>
+    <div class="unit-info">
+      <div class="unit-num" id="topUnitNum">SWIFT</div>
+      <div class="unit-title" id="topUnitTitle">Learn to Code</div>
+    </div>
+    <div class="progress-ring">
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="14" fill="none" stroke="#2a2a50" stroke-width="3"/>
+        <circle id="progressArc" cx="18" cy="18" r="14" fill="none" stroke="#69db7c" stroke-width="3"
+          stroke-dasharray="88" stroke-dashoffset="88" stroke-linecap="round"/>
+      </svg>
+      <div class="pct" id="progressPct" style="color:#69db7c">0%</div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="home-hero">
+      <div class="app-icon">🐦</div>
+      <h1>Swift</h1>
+      <p>Learn iOS programming from zero.<br>One concept at a time, at your own pace.</p>
+      <div class="overall-bar"><div class="overall-bar-fill" id="overallBar" style="width:0%"></div></div>
+      <div class="overall-pct" id="overallPct">0 of 11 units started</div>
+    </div>
+    <div id="continueWrap"></div>
+    <div class="section-label">ALL UNITS</div>
+    <div class="unit-list" id="unitList"></div>
+  </div>
+
+  <!-- LEARN -->
+  <div id="learn" class="hidden">
+    <div class="tab-bar" id="tabBar">
+      <button class="tab-pill active" id="tab-concepts" onclick="switchTab('concepts')">📖 Learn</button>
+      <button class="tab-pill" id="tab-flashcards" onclick="switchTab('flashcards')">🃏 Review</button>
+      <button class="tab-pill" id="tab-practice" onclick="switchTab('practice')">✍️ Practice</button>
+    </div>
+
+    <!-- CONCEPTS -->
+    <div id="concepts-view" class="hidden">
+      <div class="concept-nav">
+        <span class="concept-counter" id="conceptCounter">1 / 6</span>
+        <div class="concept-progress"><div class="concept-progress-fill" id="conceptProgressFill"></div></div>
+        <span class="concept-counter" id="conceptLabel">Concept</span>
+      </div>
+      <div class="concept-scroll" id="conceptScroll"></div>
+      <div class="concept-bottom">
+        <button class="nav-btn prev" id="prevConcept" onclick="moveConcept(-1)">← Back</button>
+        <button class="nav-btn next" id="nextConcept" onclick="moveConcept(1)">Next →</button>
+      </div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div id="flashcards-view" class="hidden">
+      <div class="fc-counter" id="fcCounter">Card 1 of 10</div>
+      <div class="fc-progress"><div class="fc-progress-fill" id="fcProgressFill"></div></div>
+      <button class="fc-shuffle" onclick="shuffleCards()">⟳ Shuffle cards</button>
+      <div class="flip-container" id="flipContainer" onclick="flipCard()">
+        <div class="flip-card" id="flipCard">
+          <div class="flip-face front">
+            <div class="flip-hint">QUESTION</div>
+            <div class="flip-q" id="cardQuestion"></div>
+            <div class="flip-tap">tap to reveal answer</div>
+          </div>
+          <div class="flip-face back">
+            <div class="flip-hint">ANSWER</div>
+            <div class="flip-a" id="cardAnswer" style="color:#69db7c"></div>
+          </div>
+        </div>
+      </div>
+      <div class="confidence-row" id="confidenceRow" style="display:none">
+        <button class="conf-btn conf-again" onclick="rateCard(0)">😓<br>Again</button>
+        <button class="conf-btn conf-hard" onclick="rateCard(1)">🤔<br>Hard</button>
+        <button class="conf-btn conf-good" onclick="rateCard(2)">👍<br>Good</button>
+        <button class="conf-btn conf-easy" onclick="rateCard(3)">⚡<br>Easy</button>
+      </div>
+    </div>
+
+    <!-- PRACTICE (active recall quizzes) -->
+    <div id="practice-view" class="hidden">
+      <div class="practice-header">Answer each question. Tap to reveal the explanation after selecting.</div>
+      <div id="practiceScore" class="practice-score">
+        <div class="score-num" id="scoreNum"></div>
+        <div class="score-msg" id="scoreMsg"></div>
+        <button class="retry-btn" onclick="startPractice()">Try Again</button>
+      </div>
+      <div id="practiceQuestions"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const UNITS=[
+
+// ─────────────────────────────────────────────────────
+// UNIT 1 — SWIFT BASICS
+// ─────────────────────────────────────────────────────
+{id:1,title:"Swift Basics & Variables",subtitle:"let, var, Types, Strings & Type Inference",
+concepts:[
+  {term:"What is Swift?",def:"Swift is Apple's modern programming language for building iOS, macOS, watchOS, and tvOS apps. It is fast, safe, and expressive. Swift replaced Objective-C as Apple's primary language. It runs on Xcode — Apple's IDE (Integrated Development Environment). Every Swift app starts at an @main entry point.",code:"// Your first Swift program\nprint(\"Hello, World!\")"},
+  {term:"var vs let",def:"var declares a variable — its value CAN change. let declares a constant — its value CANNOT change after being set. The Swift compiler will give you a compile-time error if you try to change a let. Rule of thumb: use let by default; only use var when you need to change the value.",code:"var score = 0      // Can change\nscore = 10         // ✅ OK\n\nlet name = \"Alice\" // Cannot change\n// name = \"Bob\"    // ❌ Compile error"},
+  {term:"Swift Types",def:"Swift is a strongly-typed language — every value has a specific type. Core types: Int (whole numbers), Double (decimal numbers, preferred), Float (less precise decimals), Bool (true/false), String (text), Character (single character). Swift uses Type Inference — it figures out the type from the value you assign, so you don't always need to write the type explicitly.",code:"var age: Int = 25          // Explicit type\nvar pi = 3.14159           // Inferred: Double\nvar isReady: Bool = true   // Explicit\nvar greeting = \"Hello\"     // Inferred: String\nlet letter: Character = \"A\""},
+  {term:"Type Annotation vs Inference",def:"Type Annotation: you explicitly tell Swift the type using a colon after the name. Type Inference: Swift figures it out from the assigned value. Both produce the same result. Use annotation when clarity matters or when the type cannot be inferred (like an empty array).",code:"// Type annotation (explicit)\nvar temperature: Double = 98.6\n\n// Type inference (Swift figures it out)\nvar city = \"Riyadh\"  // Swift knows it's String\n\n// Annotation needed for empty collections\nvar names: [String] = []"},
+  {term:"String Interpolation & Operations",def:"String interpolation lets you insert any value into a string using \\(value) syntax. Concatenation uses +. Strings have useful properties: .count (length), .isEmpty (is it empty?), .uppercased(), .lowercased(). In Swift, String is a value type (struct), not an object.",code:"let user = \"Mahmoud\"\nlet age = 22\n\n// String interpolation\nprint(\"Welcome, \\(user)! You are \\(age) years old.\")\n\n// Concatenation\nlet full = \"Hello, \" + user + \"!\"\n\n// Properties\nprint(user.count)         // 7\nprint(\"\".isEmpty)         // true\nprint(user.uppercased())  // \"MAHMOUD\""},
+  {term:"Comments & print()",def:"Comments are ignored by the compiler — they explain code for humans. Single-line: // comment. Multi-line: /* comment */. Documentation: /// comment (for auto-documentation). print() outputs values to the console — your main debugging tool. You can print multiple items separated by commas.",code:"// This is a single-line comment\n\n/* This is a\n   multi-line comment */\n\n/// This documents a function for Xcode\nfunc greet() { }\n\nprint(\"Hello\")           // Hello\nprint(\"Score:\", 100)     // Score: 100\nprint(type(of: 3.14))   // Double"},
+  {term:"Scope & Variable Lifetime",def:"Scope means where a variable is accessible. Variables declared inside a code block { } only exist within that block. If you declare a variable inside a for loop, you cannot use it outside that loop. To use a result from inside a block, declare the variable BEFORE the block.",code:"// ❌ Wrong — sum is trapped inside the loop\nfor i in 1...5 {\n    var sum = 0  // recreated each iteration!\n    sum += i\n}\n// print(sum) — ERROR: sum doesn't exist here\n\n// ✅ Correct — declare outside\nvar total = 0\nfor i in 1...5 {\n    total += i\n}\nprint(total) // 15"},
+],
+flashcards:[
+  {q:"What is the difference between var and let?",a:"var = variable (can change). let = constant (cannot change). Use let by default; only use var when you need to reassign."},
+  {q:"What does type inference mean in Swift?",a:"The compiler automatically determines a variable's type from its assigned value. let score = 5 → Swift infers Int without you writing it."},
+  {q:"How do you use string interpolation?",a:"Use \\(expression) inside a string: let msg = \"Score: \\(score)\" inserts the value of score."},
+  {q:"What is the default floating-point type in Swift?",a:"Double. It has more precision than Float. Swift infers Double for decimal literals like 3.14."},
+  {q:"What happens if you try to change a let constant?",a:"You get a compile-time error — Swift will refuse to compile the code. Constants are immutable after their first assignment."},
+  {q:"How do you check the length of a string?",a:'\"Swift\".count → returns 5. The .count property works on strings and all collections.'},
+  {q:"How do you check if a string is empty?",a:'"".isEmpty → true. Faster and more readable than comparing .count == 0.'},
+  {q:"What does print() do?",a:"Outputs values to the console/debug area. Your main tool for checking values while developing."},
+  {q:"What are the 5 core Swift types?",a:"Int (whole numbers), Double (decimals), Bool (true/false), String (text), Character (single char)."},
+  {q:"What is scope in Swift?",a:"The region of code where a variable exists and is accessible. Variables declared in { } only live inside those braces."},
+],
+quiz:[
+  {q:"Which keyword declares a value that cannot be changed?",opts:["var","const","let","define"],correct:2,exp:"let creates a constant — immutable after first assignment. Trying to change it causes a compile error."},
+  {q:"What type does Swift infer for: let x = 7.5 ?",opts:["Float","Int","Double","Decimal"],correct:2,exp:"Swift infers Double as the default type for any floating-point literal like 7.5."},
+  {q:"What is the output of: print(\"Hi, \\(\"Swift\")\")?",opts:["Hi, \\(Swift)","Hi, Swift","Hi, String","Compile error"],correct:1,exp:"String interpolation \\(expression) inserts the value — result is Hi, Swift."},
+  {q:"What does .isEmpty return on an empty string?",opts:["0","false","nil","true"],correct:3,exp:'"".isEmpty returns true. Non-empty strings return false.'},
+  {q:"var x = 5; x = 10 — is this valid?",opts:["No, you must use let","Yes, var allows reassignment","Only in a function","Only if x is optional"],correct:1,exp:"var declares a mutable variable. Reassigning it is perfectly valid."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 2 — OPERATORS
+// ─────────────────────────────────────────────────────
+{id:2,title:"Operators & Expressions",subtitle:"Arithmetic, Comparison, Logical & Ternary",
+concepts:[
+  {term:"Arithmetic Operators",def:"+ (add), - (subtract), * (multiply), / (divide), % (modulo — remainder of division). Integer division truncates: 7 / 2 = 3, not 3.5. The modulo % is extremely useful for checking if a number is even/odd, cycling through ranges, or finding remainders.",code:"let a = 10\nlet b = 3\n\nprint(a + b)   // 13\nprint(a - b)   // 7\nprint(a * b)   // 30\nprint(a / b)   // 3 (integer division truncates!)\nprint(a % b)   // 1 (remainder)\n\n// Even/odd check\nlet isEven = (a % 2 == 0)  // true"},
+  {term:"Compound Assignment Operators",def:"These combine an operation WITH assignment: +=, -=, *=, /=, %=. Instead of writing x = x + 5, you write x += 5. They modify the variable in place. These only work with var (not let) since they change the value.",code:"var score = 100\nsccore += 10   // score = 110\nscore -= 5    // score = 105\nscore *= 2    // score = 210\nscore /= 3    // score = 70\nscore %= 9    // score = 7\n\n// Common pattern: accumulator\nvar total = 0\nfor i in 1...5 { total += i }\nprint(total)  // 15"},
+  {term:"Comparison Operators",def:"Comparison operators return Bool (true or false). == (equal), != (not equal), > (greater than), < (less than), >= (greater than or equal), <= (less than or equal). IMPORTANT: == checks equality. = is assignment — mixing them up is a common beginner error. Swift is strongly typed so == and != only work between same types.",code:"let x = 5\nlet y = 10\n\nprint(x == y)  // false\nprint(x != y)  // true\nprint(x < y)   // true\nprint(x > y)   // false\nprint(x <= 5)  // true\nprint(y >= 10) // true\n\n// In an if statement:\nif x == 5 { print(\"Five!\") }"},
+  {term:"Logical Operators",def:"Combine Bool conditions. && (AND — both must be true), || (OR — at least one must be true), ! (NOT — flips true↔false). Use parentheses for clarity when combining multiple conditions. Short-circuit evaluation: with &&, if the first part is false, Swift doesn't evaluate the second.",code:"let age = 20\nlet hasID = true\n\n// AND: both conditions must be true\nif age >= 18 && hasID {\n    print(\"Can enter\")\n}\n\n// OR: at least one must be true\nif age < 18 || !hasID {\n    print(\"Cannot enter\")\n}\n\n// NOT: flips the Bool\nprint(!true)   // false\nprint(!false)  // true"},
+  {term:"Ternary Operator",def:"A compact if-else in one line: condition ? valueIfTrue : valueIfFalse. Returns one of two values based on whether the condition is true or false. Great for simple assignments. Avoid nesting ternaries (becomes hard to read).",code:"let level = 5\n\n// Ternary: condition ? true-value : false-value\nlet label = level > 3 ? \"Expert\" : \"Beginner\"\nprint(label)  // \"Expert\"\n\n// Equivalent if-else:\nvar label2: String\nif level > 3 { label2 = \"Expert\" }\nelse { label2 = \"Beginner\" }\n\n// In SwiftUI:\n// Text(score > 50 ? \"Pass\" : \"Fail\")"},
+  {term:"Range Operators",def:"Closed range 1...5 includes 1, 2, 3, 4, 5 (both endpoints included). Half-open range 1..<5 includes 1, 2, 3, 4 (excludes 5). Used most often in for loops and switch statements. One-sided ranges: arr[2...] means from index 2 to the end.",code:"// Closed range — includes 5\nfor i in 1...5 {\n    print(i)  // 1 2 3 4 5\n}\n\n// Half-open range — excludes 5\nfor i in 1..<5 {\n    print(i)  // 1 2 3 4\n}\n\n// Check if value is in range\nlet score = 75\nif 70...100 ~= score {\n    print(\"Passing grade\")\n}"},
+],
+flashcards:[
+  {q:"What does the % operator do?",a:"Modulo — returns the remainder of division. 10 % 3 = 1. Used to check even/odd (n % 2 == 0), cycle through indices, etc."},
+  {q:"What is 7 / 2 in Swift with Int types?",a:"3 — integer division truncates (drops the decimal). If you want 3.5, use Double: Double(7) / Double(2)."},
+  {q:"What is the difference between = and ==?",a:"= is assignment (sets a value). == is comparison (checks equality). Mixing them up is a common error."},
+  {q:"What does && require?",a:"Both conditions must be true for the overall result to be true. If either is false, the whole thing is false."},
+  {q:"What does the ternary operator look like?",a:"condition ? valueIfTrue : valueIfFalse. Example: let msg = score > 50 ? \"Pass\" : \"Fail\""},
+  {q:"Difference between 1...5 and 1..<5?",a:"1...5 is closed range — includes 5. 1..<5 is half-open — excludes 5 (gives 1,2,3,4)."},
+  {q:"What does x += 5 mean?",a:"Compound assignment: x = x + 5. Adds 5 to x in place. Works with var only."},
+  {q:"What does ! do to a Bool?",a:"NOT operator — flips it. !true = false, !false = true."},
+],
+quiz:[
+  {q:"What is the result of 10 % 3 in Swift?",opts:["3","1","3.33","0"],correct:1,exp:"% is modulo — remainder of division. 10 ÷ 3 = 3 remainder 1. So 10 % 3 = 1."},
+  {q:"Which is NOT a valid Swift arithmetic operator?",opts:["+","-","**","%"],correct:2,exp:"Swift does NOT have ** for exponentiation (unlike Python). Use pow(x, y) from Foundation instead."},
+  {q:"What does this return: true && false?",opts:["true","false","nil","error"],correct:1,exp:"AND requires BOTH to be true. true && false = false."},
+  {q:"What is the value of: 5 > 3 ? \"big\" : \"small\"?",opts:["big","small","true","nil"],correct:0,exp:"5 > 3 is true, so the ternary returns the first value: \"big\"."},
+  {q:"1..<5 includes which numbers?",opts:["1,2,3,4,5","1,2,3,4","2,3,4","0,1,2,3,4"],correct:1,exp:"Half-open range ..<  excludes the upper bound. 1..<5 gives 1, 2, 3, 4 (not 5)."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 3 — CONTROL FLOW
+// ─────────────────────────────────────────────────────
+{id:3,title:"Control Flow",subtitle:"if/else, switch, for loops, while & guard",
+concepts:[
+  {term:"if / else if / else",def:"Conditional execution — run code only when a condition is true. Unlike some languages, Swift requires the condition to be a Bool (you cannot use an integer as a condition). The else clause is optional. Chain multiple conditions with else if. Always put the most specific condition first.",code:"let score = 85\n\nif score >= 90 {\n    print(\"A\")\n} else if score >= 80 {\n    print(\"B\")  // ← this runs\n} else if score >= 70 {\n    print(\"C\")\n} else {\n    print(\"F\")\n}\n\n// ❌ Swift won't allow: if 5 { } — must be Bool"},
+  {term:"switch Statement",def:"Evaluates a value against multiple possible cases. Must be EXHAUSTIVE — every possible value must be handled, usually with default. No fall-through by default (unlike C/Java — a huge improvement!). Can match ranges, tuples, and use where clauses for extra conditions.",code:"let day = \"Monday\"\n\nswitch day {\ncase \"Monday\", \"Tuesday\":  // Multiple cases\n    print(\"Early week\")\ncase \"Wednesday\":\n    print(\"Midweek\")\ncase \"Saturday\", \"Sunday\":\n    print(\"Weekend!\")\ndefault:                   // Catch-all — required\n    print(\"Weekday\")\n}\n\n// Switch on a number range\nlet n = 75\nswitch n {\ncase 90...100: print(\"A\")\ncase 80..<90:  print(\"B\")\ndefault:       print(\"C or below\")\n}"},
+  {term:"for-in Loops",def:"Repeat code for each element in a sequence. Can iterate over ranges (1...5), arrays, dictionaries, strings. Use _ as the loop variable if you don't need the value — just want to repeat N times. Swift's for loop is elegant and safe — no index overflow possible.",code:"// Loop over a range\nfor i in 1...5 {\n    print(i)  // 1 2 3 4 5\n}\n\n// Loop over an array\nlet fruits = [\"Apple\", \"Mango\", \"Grape\"]\nfor fruit in fruits {\n    print(fruit)\n}\n\n// Ignore the variable (repeat N times)\nfor _ in 1...3 {\n    print(\"Swift!\")\n}\n\n// Loop with enumeration (index + value)\nfor (i, fruit) in fruits.enumerated() {\n    print(\"\\(i): \\(fruit)\")\n}"},
+  {term:"while & repeat-while",def:"while: checks condition first — might run 0 times. repeat-while: runs body first, THEN checks — always runs at least once (similar to do-while in other languages). Use while when you don't know how many iterations are needed. Prefer for-in when you know the range.",code:"// while — condition checked first\nvar x = 1\nwhile x <= 5 {\n    print(x)\n    x += 1\n}\n\n// repeat-while — body runs at least ONCE\nvar count = 0\nrepeat {\n    print(\"Running:\", count)\n    count += 1\n} while count < 3\n\n// Use case: reading input until valid\nvar input = 0\nrepeat {\n    input = Int.random(in: 1...10)\n} while input != 5"},
+  {term:"break & continue",def:"break immediately exits the entire loop. continue skips the rest of the current iteration and jumps to the next one. Both work with for, while, and repeat-while. Labeled statements let you break out of nested loops.",code:"// break — exit loop immediately\nfor i in 1...10 {\n    if i == 5 { break }\n    print(i)  // prints 1 2 3 4\n}\n\n// continue — skip this iteration only\nfor i in 1...10 {\n    if i % 2 == 0 { continue }  // skip evens\n    print(i)  // prints 1 3 5 7 9 (odd numbers)\n}\n\n// Print even numbers from 1...20:\nfor n in 1...20 {\n    if n % 2 != 0 { continue }\n    print(n)  // 2 4 6 8 ... 20\n}"},
+  {term:"guard Statement",def:"guard requires a condition to be true in order to continue. If the condition is false, the else block must exit scope (return, break, throw, or fatalError). Unlike if, guard lets you use the unwrapped value in the same scope AFTER the guard. Perfect for validating inputs at the top of a function — called 'early exit' pattern.",code:"func processAge(_ age: Int?) {\n    // If age is nil, exit early\n    guard let a = age else {\n        print(\"No age provided\")\n        return  // MUST exit scope\n    }\n    // 'a' is available here as non-optional Int\n    print(\"Age is \\(a)\")\n}\n\nprocessAge(nil)   // No age provided\nprocessAge(25)    // Age is 25\n\n// guard vs if let:\n// if let: value only usable INSIDE the block\n// guard let: value usable AFTER the guard"},
+],
+flashcards:[
+  {q:"Does Swift's switch require a default case?",a:"Yes — switch must be exhaustive. Every possible value must be covered. Use default to catch anything not explicitly listed."},
+  {q:"What is the difference between while and repeat-while?",a:"while checks condition first (may run 0 times). repeat-while always runs the body at least once, then checks."},
+  {q:"What does continue do in a loop?",a:"Skips the rest of the current iteration and jumps to the next one. The loop continues running."},
+  {q:"What does break do in a loop?",a:"Immediately exits the entire loop. No more iterations run."},
+  {q:"What must the guard statement's else block always do?",a:"Exit the current scope: return, break, throw, or fatalError. You cannot fall through a guard's else."},
+  {q:"How is guard let different from if let?",a:"guard let: the unwrapped value is available AFTER the guard in the same scope. if let: value only available INSIDE the if block."},
+  {q:"Does Swift's switch fall through by default?",a:"NO — unlike C/Java, Swift does NOT fall through between cases. Each case is independent."},
+  {q:"How do you loop over an array with both index and value?",a:"for (i, value) in array.enumerated() — gives you both the index and the element."},
+],
+quiz:[
+  {q:"Which of these is required in a Swift switch statement?",opts:["break","fallthrough","default (or exhaustive cases)","return"],correct:2,exp:"Swift switch must be exhaustive. Every possible value must be handled — usually with default."},
+  {q:"What does continue do in a for loop?",opts:["Exits the loop","Skips current iteration, continues loop","Pauses execution","Goes back to start"],correct:1,exp:"continue skips the remaining code in the current iteration and starts the next one."},
+  {q:"repeat { } while false — how many times does the body run?",opts:["0","1","Forever","Compile error"],correct:1,exp:"repeat-while always runs the body at least once BEFORE checking the condition. Even if condition is false immediately, it ran once."},
+  {q:"What does guard let x = optionalVal else { return } do?",opts:["Crashes if nil","Runs the code in else if not nil","Exits scope if nil, x available after if not nil","Same as if let"],correct:2,exp:"guard let exits scope (must return/break/throw) if the optional is nil. If it has a value, x is available after the guard."},
+  {q:"What is the output: for i in 1..<4 { print(i) }?",opts:["1 2 3 4","1 2 3","0 1 2 3","2 3"],correct:1,exp:"1..<4 is half-open — includes 1, 2, 3 but NOT 4."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 4 — FUNCTIONS
+// ─────────────────────────────────────────────────────
+{id:4,title:"Functions & Closures",subtitle:"func, parameters, return values, closures & higher-order functions",
+concepts:[
+  {term:"Defining & Calling Functions",def:"Functions are reusable blocks of code. func keyword defines them. Parameters are inputs with labels. -> specifies the return type. Call a function using its name and argument labels. Functions can call other functions.",code:"// Basic function (no return)\nfunc greet() {\n    print(\"Hello!\")\n}\ngreet()  // Call it\n\n// With parameter\nfunc hello(name: String) {\n    print(\"Hello, \\(name)!\")\n}\nhello(name: \"Ali\")  // Argument label required\n\n// With return value\nfunc square(n: Int) -> Int {\n    return n * n\n}\nlet result = square(n: 5)  // 25"},
+  {term:"Parameter Labels",def:"Swift functions have external labels (used when calling) and internal names (used inside the function). You can have different external and internal names. Use _ to omit the external label at the call site. Default parameter values let callers omit certain arguments.",code:"// External: 'for', Internal: 'person'\nfunc wave(for person: String) {\n    print(\"Waving to \\(person)\")\n}\nwave(for: \"Sara\")  // uses external label\n\n// No external label (underscore)\nfunc add(_ a: Int, _ b: Int) -> Int {\n    return a + b\n}\nadd(3, 5)  // No labels needed\n\n// Default parameter value\nfunc greet(name: String = \"Guest\") {\n    print(\"Hi, \\(name)\")\n}\ngreet()             // Hi, Guest\ngreet(name: \"Ali\")  // Hi, Ali"},
+  {term:"Return Values & Tuples",def:"A function returns one value with ->. To return multiple values, use a tuple — a lightweight grouping of multiple values. Access tuple elements by name or position. Functions can also return nothing (Void or just omit ->).",code:"// Single return value\nfunc doubled(_ n: Int) -> Int {\n    return n * 2\n}\n\n// Multiple return values via tuple\nfunc minMax(arr: [Int]) -> (min: Int, max: Int) {\n    return (arr.min()!, arr.max()!)\n}\n\nlet result = minMax(arr: [3, 1, 7, 2])\nprint(result.min)   // 1\nprint(result.max)   // 7\nprint(result.0)     // 1 (by position)\n\n// No return value (Void)\nfunc logMessage(_ msg: String) {\n    print(\"LOG: \\(msg)\")\n}"},
+  {term:"inout Parameters",def:"By default, function parameters are constants — you cannot modify them inside the function, and changes don't affect the original. inout allows the function to modify the caller's variable. Pass with & prefix when calling. Use sparingly — it can make code harder to reason about.",code:"func doubleInPlace(_ n: inout Int) {\n    n = n * 2\n}\n\nvar myNum = 5\ndoubleInPlace(&myNum)  // Pass with &\nprint(myNum)  // 10 — original was changed!\n\n// Without inout, original is unchanged:\nfunc attemptDouble(_ n: Int) {\n    // n = n * 2  ← This would be an error\n    // n is a constant copy here\n}"},
+  {term:"Closures",def:"Closures are anonymous functions (functions without a name) that can be stored in variables and passed around. They capture values from their surrounding scope. Syntax: { (parameters) -> ReturnType in body }. Trailing closure syntax: when a closure is the last argument, it can go outside the parentheses.",code:"// Basic closure\nlet add = { (a: Int, b: Int) -> Int in\n    return a + b\n}\nprint(add(3, 5))  // 8\n\n// Shorthand: Swift infers types\nlet multiply: (Int, Int) -> Int = { $0 * $1 }\nprint(multiply(4, 5))  // 20\n\n// Trailing closure syntax\nlet nums = [3, 1, 4, 1, 5]\nlet sorted = nums.sorted { $0 < $1 }\n\n// Store closure in variable\nvar action: () -> Void = { print(\"Tapped!\") }\naction()  // Tapped!"},
+  {term:"Higher-Order Functions",def:"Functions that take other functions (closures) as arguments. The Big Three for arrays: map (transform every element), filter (keep elements matching a condition), reduce (combine all elements into one value). These are the foundation of functional programming in Swift.",code:"let numbers = [1, 2, 3, 4, 5, 6]\n\n// map: transform each element\nlet doubled = numbers.map { $0 * 2 }\n// [2, 4, 6, 8, 10, 12]\n\n// filter: keep only matching\nlet evens = numbers.filter { $0 % 2 == 0 }\n// [2, 4, 6]\n\n// reduce: combine into one value\nlet sum = numbers.reduce(0, +)\n// 21\n\n// Chain them together!\nlet result = numbers\n    .filter { $0 % 2 == 0 }  // [2,4,6]\n    .map { $0 * $0 }          // [4,16,36]\n    .reduce(0, +)             // 56"},
+],
+flashcards:[
+  {q:"What keyword defines a function in Swift?",a:"func. Example: func greet(name: String) -> String { ... }"},
+  {q:"What is -> used for in a function?",a:"Specifies the return type. func add(a: Int, b: Int) -> Int means the function returns an Int."},
+  {q:"How do you return multiple values from a function?",a:"Use a tuple: func stats() -> (min: Int, max: Int) { return (0, 100) }. Access with .min and .max."},
+  {q:"What does _ do as a parameter label?",a:"Removes the external label. func add(_ a: Int, _ b: Int) lets you call it as add(3, 5) without labels."},
+  {q:"What is inout?",a:"Allows a function to modify the caller's variable. Pass the argument with & prefix: doubleIt(&myNum)."},
+  {q:"What is a closure?",a:"An anonymous function that can be stored in a variable and passed around. { (a: Int) in a * 2 }"},
+  {q:"What does $0 mean in a closure?",a:"Shorthand for the first parameter. $1 is the second. Used when types can be inferred: [1,2,3].map { $0 * 2 }"},
+  {q:"What does map() do on an array?",a:"Transforms every element using a closure and returns a new array with the results."},
+  {q:"What does filter() do on an array?",a:"Returns a new array containing only elements for which the closure returns true."},
+  {q:"What does reduce() do on an array?",a:"Combines all elements into a single value: [1,2,3].reduce(0, +) = 6."},
+],
+quiz:[
+  {q:"How do you call: func greet(person name: String)?",opts:["greet(name: \"Ali\")","greet(person: \"Ali\")","greet(\"Ali\")","greet.person(\"Ali\")"],correct:1,exp:"'person' is the external label — the one used at the call site. 'name' is the internal parameter name."},
+  {q:"What does [1,2,3].map { $0 * 2 } return?",opts:["[1,2,3]","[2,4,6]","6","[2,3,4]"],correct:1,exp:"map transforms each element. $0 is the shorthand for the first parameter. Each element is multiplied by 2."},
+  {q:"What does [1,2,3,4].filter { $0 > 2 } return?",opts:["[1,2]","[3,4]","[1,2,3,4]","[2,3]"],correct:1,exp:"filter keeps only elements where the closure returns true. Only 3 and 4 are > 2."},
+  {q:"What is a closure in Swift?",opts:["A class method","An anonymous function that can be stored and passed","A type of struct","A keyword"],correct:1,exp:"Closures are self-contained blocks of functionality that can be passed around and used in your code."},
+  {q:"What does [1,2,3].reduce(0, +) return?",opts:["[0,1,2,3]","6","0","3"],correct:1,exp:"reduce combines elements into one value. Starting at 0, adds each element: 0+1+2+3 = 6."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 5 — OPTIONALS
+// ─────────────────────────────────────────────────────
+{id:5,title:"Optionals",subtitle:"nil, if let, guard let, ?? and optional chaining",
+concepts:[
+  {term:"What is an Optional?",def:"An Optional is a type that can hold either a value OR nil (no value). In Swift, you CANNOT store nil in a regular variable — only in an Optional. Declare with ? after the type. This is one of Swift's key safety features — it forces you to deal with the possibility of missing values explicitly.",code:"// Regular var — CANNOT be nil\nvar name: String = \"Alice\"\n// name = nil  ← COMPILE ERROR\n\n// Optional — CAN be nil\nvar username: String? = \"Bob\"\nusername = nil  // ✅ OK\n\n// Optional Int\nvar age: Int? = nil  // No age set yet\nage = 25             // Now it has a value\n\n// What type is optional?\nprint(type(of: age))   // Optional<Int>"},
+  {term:"if let — Optional Binding",def:"The safe way to unwrap an optional. Checks if the optional has a value — if yes, binds it to a new constant and runs the if block. The unwrapped value is only available INSIDE the if block. You can bind multiple optionals in one if let using commas.",code:"var email: String? = \"ali@example.com\"\n\n// Safe unwrapping\nif let address = email {\n    // 'address' is String (not String?) here\n    print(\"Email: \\(address)\")\n} else {\n    print(\"No email provided\")\n}\n\n// Bind multiple optionals at once\nvar firstName: String? = \"Sara\"\nvar lastName: String? = \"Ahmed\"\n\nif let first = firstName, let last = lastName {\n    print(\"\\(first) \\(last)\")\n}"},
+  {term:"guard let — Early Exit",def:"guard let unwraps an optional but with an 'early exit' philosophy. If the optional is nil, the else block MUST exit scope. The key advantage: the unwrapped value is available for the REST of the function — not just inside a block. This avoids deeply nested if statements (pyramid of doom).",code:"func processUser(name: String?, age: Int?) {\n    // Early exit if nil\n    guard let n = name else {\n        print(\"Name required\")\n        return\n    }\n    guard let a = age, a >= 18 else {\n        print(\"Must be 18+\")\n        return\n    }\n    // Both n and a are guaranteed non-nil here\n    print(\"\\(n) is \\(a) years old\")\n}\n\nprocessUser(name: \"Ali\", age: 20) // Ali is 20\nprocessUser(name: nil, age: 20)   // Name required"},
+  {term:"?? Nil-Coalescing Operator",def:"Provides a default value when an optional is nil. condition: optional ?? defaultValue. Returns the optional's value if it exists, otherwise returns the default. Cleaner and more concise than if-else for simple defaults. Can be chained: a ?? b ?? c.",code:"var nickname: String? = nil\nvar realName: String? = \"Mahmoud\"\n\n// ?? provides fallback when nil\nlet display1 = nickname ?? \"Anonymous\"\nprint(display1)  // \"Anonymous\" (nickname is nil)\n\nlet display2 = realName ?? \"Unknown\"\nprint(display2)  // \"Mahmoud\" (has a value)\n\n// Chaining ??\nvar a: String? = nil\nvar b: String? = nil\nvar c: String? = \"Found!\"\nprint(a ?? b ?? c ?? \"Nothing\")  // \"Found!\""},
+  {term:"Optional Chaining",def:"Access properties and methods of optionals safely using ?. If the optional is nil, the whole chain returns nil instead of crashing. Use when you want to safely navigate through a chain of optional values. The result of optional chaining is always an Optional.",code:"class User {\n    var address: Address?\n}\nclass Address {\n    var city: String = \"Riyadh\"\n}\n\nvar user: User? = User()\n\n// Optional chaining with ?\nlet city = user?.address?.city  // String?\n// city is nil because address is nil\n\nuser?.address = Address()\nlet city2 = user?.address?.city  // \"Riyadh\"\n\n// Combine with ??\nlet cityName = user?.address?.city ?? \"Unknown City\""},
+  {term:"Force Unwrapping & Implicitly Unwrapped",def:"Force unwrapping (!) extracts the value from an optional without checking for nil. CRASHES if the optional is nil — only use when you are 100% certain it has a value. Implicitly Unwrapped Optionals (declared with !) are assumed to always have a value but can still crash. Avoid both when possible — prefer if let or guard let.",code:"var maybeNumber: Int? = 42\n\n// Force unwrap with !\nlet number = maybeNumber!  // 42\n// If maybeNumber were nil: CRASH!\n\n// Implicitly unwrapped optional\nvar definitelyString: String! = \"Swift\"\nprint(definitelyString)  // No need to unwrap\n// But if nil when accessed: CRASH!\n\n// SAFE vs UNSAFE:\nif let safe = maybeNumber {  // ✅ Safe\n    print(safe)\n}\nprint(maybeNumber!)  // ⚠️ Dangerous"},
+],
+flashcards:[
+  {q:"What does String? mean in Swift?",a:"An Optional String — it can hold either a String value OR nil (no value). You must unwrap it before using the value."},
+  {q:"What is nil in Swift?",a:"The absence of a value. Regular variables cannot be nil — only Optionals can. Representing 'nothing' or 'not yet set'."},
+  {q:"What does if let do?",a:"Safely unwraps an Optional. If it has a value, binds it to a constant for use inside the if block. If nil, runs the else block."},
+  {q:"What is the difference between if let and guard let?",a:"if let: unwrapped value is only available INSIDE the block. guard let: unwrapped value is available AFTER the guard in the same scope."},
+  {q:"What does ?? do?",a:"Nil-coalescing operator: returns the optional's value if it exists, otherwise returns the default. let x = optVal ?? \"default\""},
+  {q:"What happens if you force unwrap (!) a nil optional?",a:"Runtime crash — your app crashes immediately. Only force unwrap when you are 100% certain the optional has a value."},
+  {q:"What is optional chaining?",a:"Using ? to safely access properties/methods on optionals. If any part of the chain is nil, the whole expression returns nil instead of crashing."},
+  {q:"What does guard's else block MUST do?",a:"Exit the current scope: return, break, throw, or fatalError(). You cannot fall through."},
+],
+quiz:[
+  {q:"Which is the SAFEST way to use an optional?",opts:["Force unwrap with !","if let optional binding","Ignore it","Use implicitly unwrapped"],correct:1,exp:"if let safely checks for a value before using it — no crash risk. Force unwrap crashes if nil."},
+  {q:"What does nickname ?? \"Guest\" return when nickname is nil?",opts:["nil","nickname","\"Guest\"","Compile error"],correct:2,exp:"?? returns the left value if not nil, otherwise returns the right side default. nil ?? \"Guest\" = \"Guest\"."},
+  {q:"What type is the result of optional chaining: user?.address?.city?",opts:["String","String?","Address","nil"],correct:1,exp:"Optional chaining always produces an Optional result (String?) because any link in the chain could be nil."},
+  {q:"var x: Int? — what is the default value of x?",opts:["0","\"\"","nil","undefined"],correct:2,exp:"Uninitialized optionals default to nil — representing the absence of a value."},
+  {q:"guard let n = name else { return } — what happens if name is nil?",opts:["Crashes","n is set to nil","The function returns early","Prints an error"],correct:2,exp:"guard requires the condition to be true. If name is nil, the else block runs (return exits the function)."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 6 — COLLECTIONS
+// ─────────────────────────────────────────────────────
+{id:6,title:"Collections",subtitle:"Arrays, Dictionaries & Sets",
+concepts:[
+  {term:"Arrays",def:"An ordered collection of values of the same type. Mutable (var) arrays can be changed; immutable (let) arrays cannot. Zero-indexed: first element is at index 0. Useful methods: .append(), .insert(), .remove(), .count, .first, .last, .sorted(), .reversed(). Out-of-bounds access crashes at runtime.",code:"var scores = [85, 92, 78, 95]\n\nscores.append(88)        // Add to end\nscores.insert(70, at: 0) // Insert at index\nscores.remove(at: 1)     // Remove at index\nscores.removeLast()      // Remove last\n\nprint(scores.count)      // Length\nprint(scores[0])         // First element\nprint(scores.first!)     // Also first (Optional)\nprint(scores.sorted())   // New sorted array\nprint(scores.reversed()) // New reversed\n\n// Create specific-type empty array\nvar names: [String] = []\nvar nums = [Int]()"},
+  {term:"Array Higher-Order Methods",def:"map transforms each element. filter keeps matching elements. reduce combines to one value. sorted(by:) sorts with custom comparison. These methods don't modify the original array — they return new ones. Combine them for powerful data transformations.",code:"let grades = [72, 85, 91, 68, 77]\n\n// map — transform each\nlet plusFive = grades.map { $0 + 5 }\n// [77, 90, 96, 73, 82]\n\n// filter — keep matching\nlet passing = grades.filter { $0 >= 75 }\n// [85, 91, 77]\n\n// reduce — combine to one\nlet total = grades.reduce(0, +)  // 393\nlet avg = total / grades.count    // 78\n\n// sorted with custom comparison\nlet descending = grades.sorted { $0 > $1 }\n// [91, 85, 77, 72, 68]\n\n// contains\nlet hasA = grades.contains { $0 >= 90 } // true"},
+  {term:"Dictionaries",def:"A collection of key-value pairs. Keys must be unique and Hashable. Values can be any type. Access returns Optional (the key might not exist). Mutable with var. Iterate with for (key, value) in dict. Keys and values can be accessed separately with .keys and .values.",code:"var capitals = [\"France\": \"Paris\",\n                \"Egypt\": \"Cairo\"]\n\n// Add / Update\ncapitals[\"Japan\"] = \"Tokyo\"\ncapitals[\"France\"] = \"Lyon\"  // Updates existing\n\n// Access (returns Optional!)\nif let cap = capitals[\"Egypt\"] {\n    print(cap)  // \"Cairo\"\n}\n\n// Remove\ncapitals.removeValue(forKey: \"Japan\")\n\n// Iterate\nfor (country, city) in capitals {\n    print(\"\\(country): \\(city)\")\n}\n\n// Keys and values\nprint(capitals.keys)    // [\"France\", \"Egypt\"]\nprint(capitals.count)   // 2"},
+  {term:"Sets",def:"An unordered collection of unique values (no duplicates). Much faster than Array for 'contains' checks. Supports set operations: union, intersection, subtracting, symmetricDifference. Values must be Hashable. Use when order doesn't matter and uniqueness is required.",code:"var fruits: Set<String> = [\"Apple\",\n                            \"Mango\",\n                            \"Apple\"]  // Duplicate ignored!\n\nfruits.insert(\"Grape\")\nfruits.remove(\"Mango\")\nprint(fruits.contains(\"Apple\"))  // true\nprint(fruits.count)              // 2\n\n// Set math operations\nlet a: Set = [1, 2, 3, 4]\nlet b: Set = [3, 4, 5, 6]\n\nprint(a.union(b))          // {1,2,3,4,5,6}\nprint(a.intersection(b))   // {3,4}\nprint(a.subtracting(b))    // {1,2}\nprint(a.symmetricDifference(b)) // {1,2,5,6}"},
+],
+flashcards:[
+  {q:"What index is the first element in a Swift Array?",a:"0 — Arrays are zero-indexed. [\"a\",\"b\",\"c\"][0] = \"a\"."},
+  {q:"How do you add an element to the end of an array?",a:"arr.append(value) — adds to the end."},
+  {q:"What does dict[key] return?",a:"An Optional — because the key might not exist. Always returns Optional<ValueType>."},
+  {q:"What makes a Set different from an Array?",a:"Set is unordered (no guaranteed order) and stores only UNIQUE values. Duplicates are silently ignored."},
+  {q:"How do you remove a value from a dictionary?",a:"dict.removeValue(forKey: key) or dict[key] = nil (both work)."},
+  {q:"What is .count?",a:"A property available on arrays, strings, dictionaries, and sets that returns the number of elements."},
+  {q:"What does .filter { } return?",a:"A new array containing only elements for which the closure returns true. Original array is unchanged."},
+  {q:"How do you loop through a dictionary?",a:"for (key, value) in myDict { } — each iteration gives you a key-value tuple."},
+],
+quiz:[
+  {q:"var arr = [1,2,3]; arr.append(4); print(arr.count)?",opts:["3","4","[1,2,3,4]","Error"],correct:1,exp:"append adds one element. Starting with 3 elements, after append count is 4."},
+  {q:"What does accessing a missing dictionary key return?",opts:["Crashes","Empty string","nil (Optional)","0"],correct:2,exp:"Dictionary subscript returns Optional — nil if the key doesn't exist. That's why you need if let or ??"},
+  {q:"Can a Set contain duplicates?",opts:["Yes","No — duplicates are ignored","Only Int duplicates","Yes with var"],correct:1,exp:"Sets only store UNIQUE values. If you insert a duplicate, it's silently ignored."},
+  {q:"What does [3,1,2].sorted() return?",opts:["[3,1,2]","[1,2,3]","[3,2,1]","[2,1,3]"],correct:1,exp:"sorted() returns a NEW array sorted in ascending order. The original is unchanged."},
+  {q:"Which collection is FASTEST for 'contains' checks?",opts:["Array","Dictionary","Set","Tuple"],correct:2,exp:"Sets use hashing for O(1) lookup. Array uses linear search O(n). For 'does this exist?' questions, Set wins."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 7 — STRUCTS & ENUMS
+// ─────────────────────────────────────────────────────
+{id:7,title:"Structs & Enums",subtitle:"Value types, memberwise init, mutating methods & enum cases",
+concepts:[
+  {term:"Structs — Value Types",def:"A struct is a value type that groups related data. When you copy a struct, you get an INDEPENDENT copy — changes to the copy don't affect the original. Swift auto-generates a memberwise initializer for free. Use structs for data models. Most Swift standard types (Int, String, Array, Dictionary) are actually structs.",code:"struct Person {\n    var name: String\n    var age: Int\n    \n    // Custom method\n    func greet() {\n        print(\"Hi, I'm \\(name)\")\n    }\n}\n\n// Auto-generated memberwise initializer\nvar alice = Person(name: \"Alice\", age: 28)\nprint(alice.name)  // \"Alice\"\nalice.greet()      // \"Hi, I'm Alice\"\n\n// VALUE TYPE — copy is independent\nvar bob = alice    // bob is a COPY\nbob.name = \"Bob\"   // Only bob changes\nprint(alice.name)  // \"Alice\" (unchanged!)"},
+  {term:"mutating Methods",def:"By default, methods in structs CANNOT modify the struct's properties (because structs are value types). Add the mutating keyword to methods that need to change self. When you call a mutating method, Swift is actually creating a new copy with the changes.",code:"struct Counter {\n    var count = 0\n    \n    // Must be marked mutating to change properties\n    mutating func increment() {\n        count += 1\n    }\n    \n    mutating func reset() {\n        count = 0\n    }\n    \n    // Non-mutating — just reads\n    func describe() {\n        print(\"Count: \\(count)\")\n    }\n}\n\nvar c = Counter()\nc.increment()  // count = 1\nc.increment()  // count = 2\nc.describe()   // Count: 2\nc.reset()      // count = 0"},
+  {term:"self in Structs & Classes",def:"self refers to the current instance. Most useful in init to distinguish the instance property from the parameter when they have the same name. Also used in mutating methods. In a closure, self is needed to avoid reference cycles (use [weak self]).",code:"struct Pet {\n    let name: String\n    var age: Int\n    \n    // self.name = parameter name (same name!)\n    init(name: String, age: Int) {\n        self.name = name  // instance property\n        self.age = age    // instance property\n    }\n    \n    func describe() -> String {\n        return \"\\(self.name) is \\(self.age)\"\n        // 'self.' optional here but self.name\n        // is clear when parameter has same name\n    }\n}\n\nlet cat = Pet(name: \"Whiskers\", age: 3)\nprint(cat.describe())"},
+  {term:"Enums",def:"An enum defines a group of related, distinct cases. Each case is a unique value. Enums are also value types. Use dot syntax to access cases (Color.red or .red when type is known). Can have raw values (Int, String, etc.) and associated values (store extra data per case).",code:"// Basic enum\nenum Direction { case north, south, east, west }\n\nvar dir = Direction.north\ndir = .east  // Short syntax when type is known\n\n// Enum with raw values (String)\nenum Day: String {\n    case monday = \"Mon\"\n    case tuesday = \"Tue\"\n    case wednesday = \"Wed\"\n}\nprint(Day.monday.rawValue)  // \"Mon\"\n\n// Enum with associated values\nenum Result {\n    case success(String)\n    case failure(Int)\n}\n\nlet r = Result.success(\"Done!\")\nswitch r {\ncase .success(let message): print(message)\ncase .failure(let code):    print(code)\n}"},
+  {term:"Computed Properties",def:"A property that calculates its value on demand instead of storing it. Use get (and optionally set). Does not use memory to store the value. Perfect for derived values. Also available in structs, classes, and enums.",code:"struct Rectangle {\n    var width: Double\n    var height: Double\n    \n    // Computed property — no stored value\n    var area: Double {\n        return width * height\n    }\n    \n    var perimeter: Double {\n        width * 2 + height * 2  // implicit return\n    }\n    \n    // With setter\n    var diagonal: Double {\n        get { (width*width + height*height).squareRoot() }\n        // set could be added too\n    }\n}\n\nvar r = Rectangle(width: 5, height: 3)\nprint(r.area)       // 15.0\nprint(r.perimeter)  // 16.0"},
+],
+flashcards:[
+  {q:"What is a struct in Swift?",a:"A value type that groups related data and behavior. Copies are independent. Swift auto-generates a memberwise initializer."},
+  {q:"What makes structs 'value types'?",a:"When you assign/copy a struct, you get an independent copy. Changes to the copy don't affect the original."},
+  {q:"Why do struct methods need the 'mutating' keyword?",a:"Because structs are value types — methods can't modify properties by default. mutating tells Swift to allow changes to self."},
+  {q:"What does 'self' refer to?",a:"The current instance of the struct or class. Used to distinguish instance properties from parameters with the same name."},
+  {q:"What is an enum?",a:"A type that defines a group of related, distinct cases. Example: enum Color { case red, green, blue }"},
+  {q:"What is a raw value in an enum?",a:"A stored value of a given type associated with each case. enum Day: String { case monday = \"Mon\" }"},
+  {q:"What is an associated value in an enum?",a:"Extra data stored with a specific case: enum Result { case success(String), failure(Int) }"},
+  {q:"What is a computed property?",a:"A property that calculates its value each time it's accessed (no stored value). Uses get block."},
+],
+quiz:[
+  {q:"Structs are which type of type?",opts:["Reference type","Value type","Pointer type","Optional type"],correct:1,exp:"Structs are value types — copies are independent. Classes are reference types (shared)."},
+  {q:"Why use the 'mutating' keyword?",opts:["Required for all methods","Allows method to change struct's properties","Makes a copy","For async methods"],correct:1,exp:"Struct methods cannot modify properties by default. mutating explicitly allows changes to self."},
+  {q:"var a = someStruct; var b = a; b.x = 5 — what happens to a.x?",opts:["Also becomes 5","Stays the same","Becomes nil","Compile error"],correct:1,exp:"Structs are value types. b is an independent copy. Changing b.x doesn't affect a.x at all."},
+  {q:"How do you access the raw value of enum Day: String { case monday = \"Mon\" }?",opts:["Day.monday.value","Day.monday.rawValue","Day.rawValue.monday","Day.monday"],correct:1,exp:"Use .rawValue to get the underlying value: Day.monday.rawValue == \"Mon\""},
+  {q:"What is a computed property?",opts:["A stored value","A property calculated on-demand (no storage)","A constant","An optional property"],correct:1,exp:"Computed properties calculate their value each time they're accessed — they don't store the value."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 8 — CLASSES, INHERITANCE & PROTOCOLS
+// ─────────────────────────────────────────────────────
+{id:8,title:"Classes, Inheritance & Protocols",subtitle:"Reference types, OOP, override, protocols & extensions",
+concepts:[
+  {term:"Classes — Reference Types",def:"Classes are reference types — when you assign a class instance to another variable, both point to the SAME object. Changes through either variable affect the shared object. Classes support inheritance (unlike structs). Use === to check if two variables point to the same object.",code:"class Animal {\n    var name: String\n    \n    init(name: String) {  // Must define init!\n        self.name = name\n    }\n    \n    func speak() {\n        print(\"...\")\n    }\n}\n\nvar cat = Animal(name: \"Whiskers\")\nvar sameCat = cat    // Both point to SAME object!\nsameCat.name = \"Luna\"\nprint(cat.name)      // \"Luna\" — BOTH changed!\n\n// Check same instance\nprint(cat === sameCat)  // true (same reference)"},
+  {term:"Inheritance",def:"A class can inherit properties and methods from a parent class. The child class is a subclass; the parent is the superclass. Use override to replace a parent's method. Use super to call the parent's version. final prevents a class from being subclassed.",code:"class Dog: Animal {  // Dog inherits from Animal\n    var breed: String\n    \n    init(name: String, breed: String) {\n        self.breed = breed\n        super.init(name: name)  // Call parent init\n    }\n    \n    override func speak() {      // Override parent\n        print(\"\\(name): Woof!\")\n    }\n}\n\nlet dog = Dog(name: \"Rex\", breed: \"Labrador\")\ndog.speak()          // Rex: Woof!\nprint(dog.name)      // Rex (inherited)\nprint(dog.breed)     // Labrador\n\nfinal class Robot: Animal { } // Cannot subclass"},
+  {term:"Struct vs Class — When to Use Which",def:"Use STRUCT for: simple data models, when you want value semantics (independent copies), most data types. Use CLASS for: objects with shared state, when you need inheritance, objects with identity. Apple recommends preferring structs. Most of SwiftUI uses structs for Views.",code:"// STRUCT — value semantics\nstruct Point { var x, y: Double }\nvar p1 = Point(x: 1, y: 2)\nvar p2 = p1       // Independent copy\np2.x = 10\nprint(p1.x)       // 1 (unchanged)\n\n// CLASS — reference semantics\nclass ViewController {\n    var title = \"Home\"\n}\nvar vc1 = ViewController()\nvar vc2 = vc1     // Same object\nvc2.title = \"Profile\"\nprint(vc1.title)  // \"Profile\" (changed!)\n\n// Apple guideline:\n// Prefer structs. Use classes for:\n// - Objective-C interoperability\n// - When identity matters\n// - Inheritance hierarchies"},
+  {term:"Protocols",def:"A protocol defines a blueprint of requirements (methods and properties) that a type must implement. Like interfaces in Java/C#. A type 'conforms' to a protocol. Multiple protocols can be adopted. Protocols enable polymorphism and code reuse without inheritance.",code:"// Define a protocol\nprotocol Flyable {\n    var maxAltitude: Int { get }\n    func fly()\n}\n\n// Conform to the protocol\nstruct Bird: Flyable {\n    var maxAltitude = 10000\n    func fly() { print(\"Flap flap!\") }\n}\n\nclass Airplane: Flyable {\n    var maxAltitude = 45000\n    func fly() { print(\"Jet engines!\") }\n}\n\n// Polymorphism — treat both the same way\nlet flyers: [any Flyable] = [Bird(), Airplane()]\nfor f in flyers { f.fly() }"},
+  {term:"Extensions",def:"Add new functionality to an existing type — even types you didn't write (like Int, String, Array). Cannot add stored properties. Can add methods, computed properties, and protocol conformance. Powerful for organizing code and extending standard library types.",code:"// Extend Int with a useful method\nextension Int {\n    func times(_ action: () -> Void) {\n        for _ in 0..<self { action() }\n    }\n    \n    var isEven: Bool { self % 2 == 0 }\n    var squared: Int { self * self }\n}\n\n3.times { print(\"Go!\") }  // prints 3 times\nprint(4.isEven)  // true\nprint(5.squared) // 25\n\n// Extend String\nextension String {\n    var titleCased: String {\n        self.split(separator: \" \")\n            .map { $0.capitalized }\n            .joined(separator: \" \")\n    }\n}\nprint(\"hello world\".titleCased) // Hello World"},
+],
+flashcards:[
+  {q:"What makes classes 'reference types'?",a:"Multiple variables can point to the same object. Changing the object through one variable affects all references to it."},
+  {q:"How do structs and classes differ in copying?",a:"Struct copy = independent (value type). Class copy = shared reference (both point to same object)."},
+  {q:"What is 'override' for?",a:"Marks a method in a subclass that replaces the parent class's version of that method."},
+  {q:"What is 'super' for?",a:"Calls the parent class's method/initializer. super.init() in a subclass calls the parent's initializer."},
+  {q:"What is a protocol?",a:"A blueprint of required methods/properties that a type must implement. Like an interface in Java."},
+  {q:"Can a type conform to multiple protocols?",a:"Yes! class Dog: Animal, Flyable, Codable { } — conform to as many as needed."},
+  {q:"What is 'final' in Swift?",a:"Prevents a class from being subclassed (final class) or a method from being overridden (final func)."},
+  {q:"What does 'extension' do?",a:"Adds new functionality to an existing type — even types you didn't create like Int or String."},
+],
+quiz:[
+  {q:"var a = MyClass(); var b = a — are they the same object?",opts:["No, b is a copy","Yes, both point to the same object","Depends on the class","Only if using let"],correct:1,exp:"Classes are reference types. a and b point to the SAME object. Changes through b affect a."},
+  {q:"What keyword is used to replace a parent's method in a subclass?",opts:["replace","super","override","extends"],correct:2,exp:"override marks a method in a subclass that provides a new implementation for a method defined in the parent."},
+  {q:"Can a struct inherit from another struct?",opts:["Yes","No — only classes support inheritance","Yes with extends","Only with protocols"],correct:1,exp:"Structs do NOT support inheritance in Swift. Only classes can inherit from other classes."},
+  {q:"What is a protocol?",opts:["A class with no methods","A blueprint of required methods and properties","A type of struct","An enum category"],correct:1,exp:"Protocols define required properties and methods that a conforming type must implement."},
+  {q:"What does === check?",opts:["Value equality","Type equality","Same object identity (reference equality)","Protocol conformance"],correct:2,exp:"=== checks if two class variables point to the SAME object in memory. == checks value equality."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 9 — SWIFTUI BASICS
+// ─────────────────────────────────────────────────────
+{id:9,title:"SwiftUI Basics",subtitle:"Declarative UI, Views, Stacks, Modifiers & Project Structure",
+concepts:[
+  {term:"What is SwiftUI?",def:"Apple's modern declarative UI framework introduced in 2019 (iOS 13+). Declarative means you DESCRIBE what the UI should look like — not how to build it step by step. Works across iOS, macOS, watchOS, and tvOS with the same code. Much less code than UIKit. Live previews in Xcode Canvas.",code:"// SwiftUI vs UIKit\n\n// UIKit (imperative — step by step)\nlet label = UILabel()\nlabel.text = \"Hello\"\nlabel.textColor = .blue\nview.addSubview(label)\n// ... many more setup lines\n\n// SwiftUI (declarative — describe it)\nstruct ContentView: View {\n    var body: some View {\n        Text(\"Hello\")\n            .foregroundStyle(.blue)\n    }\n}\n// Done! SwiftUI handles rendering."},
+  {term:"Views & View Protocol",def:"In SwiftUI, everything is a View — a struct that conforms to the View protocol. The View protocol requires a body property that returns some View. 'some View' means any concrete type conforming to View (opaque return type). ContentView is the root view of your app.",code:"// Every SwiftUI view is a struct\nstruct MyView: View {         // 1. Struct\n    var body: some View {     // 2. body property\n        Text(\"Welcome!\")      // 3. Return a view\n    }\n}\n\n// Common built-in views:\n// Text(\"Hello\")           — Display text\n// Image(\"cat\")            — Display image\n// Image(systemName: \"star\") — SF Symbol\n// Button(\"Tap\") { }       — Tappable button\n// Toggle(\"On\", isOn: $b)  — Toggle switch\n// TextField(\"Enter\", text: $t) — Text input\n// Slider(value: $val)     — Draggable slider"},
+  {term:"VStack, HStack & ZStack",def:"Container views that arrange child views. VStack: vertical (top to bottom, like a tower). HStack: horizontal (side by side, like a shelf). ZStack: depth (back to front, like pancake pile — for overlays). Spacing and alignment can be customized. Nest stacks for complex layouts.",code:"// VStack — vertical arrangement\nVStack(spacing: 20) {\n    Text(\"Title\")\n    Text(\"Subtitle\")\n    Button(\"Action\") { }\n}\n\n// HStack — horizontal arrangement\nHStack {\n    Image(systemName: \"star\")\n    Text(\"Favorites\")\n    Spacer()  // pushes content apart\n    Text(\"12\")\n}\n\n// ZStack — overlapping layers\nZStack {\n    Color.blue           // background layer\n    Text(\"Overlay Text\") // front layer\n        .foregroundStyle(.white)\n}"},
+  {term:"Modifiers",def:"Methods chained onto views to change their appearance or behavior. Applied top-to-bottom, each creates a new modified view. Common modifiers: .font(), .foregroundStyle(), .background(), .padding(), .frame(), .cornerRadius(), .shadow(), .opacity(). ORDER MATTERS — .padding().background() vs .background().padding() give different results.",code:"Text(\"Swift\")\n    .font(.title)            // Title size font\n    .fontWeight(.bold)       // Bold\n    .foregroundStyle(.white) // White text\n    .padding()               // Add spacing inside\n    .background(.blue)       // Blue background\n    .cornerRadius(10)        // Rounded corners\n    .shadow(radius: 5)       // Drop shadow\n\n// Order matters!\n// .padding().background() → padding included in bg\n// .background().padding() → padding outside bg\n\nImage(systemName: \"heart.fill\")\n    .resizable()\n    .frame(width: 50, height: 50)\n    .foregroundStyle(.red)"},
+  {term:"Spacer & Layout",def:"Spacer() is an invisible flexible view that expands to fill available space — pushing content to edges. Use inside HStack to push content left or right. Use inside VStack to push content to top or bottom. .frame() sets explicit size. .padding() adds internal spacing.",code:"// Push text to top edge\nVStack {\n    Text(\"Top\")\n    Spacer()     // fills all remaining space\n}\n\n// Push items to opposite edges\nHStack {\n    Text(\"Left\")\n    Spacer()    // fills space between\n    Text(\"Right\")\n}\n\n// Centered with fixed frame\nVStack {\n    Spacer()\n    Text(\"Center\").font(.title)\n    Spacer()\n}\n.frame(maxWidth: .infinity)\n\n// Spacer with min length\nSpacer(minLength: 20)"},
+  {term:"Project Files & Structure",def:"SwiftUI project structure: .swift files define views and logic. .xcassets stores images and colors. @main entry point launches the app. WindowGroup is the container for the app's first view. ContentView.swift is where you build your UI. ViewController.swift and Main.storyboard are UIKit (older approach).",code:"// @main entry point (App.swift)\n@main\nstruct MyApp: App {\n    var body: some Scene {\n        WindowGroup {          // App's main window\n            ContentView()      // First view shown\n        }\n    }\n}\n\n// ContentView.swift — your main UI\nstruct ContentView: View {\n    var body: some View {\n        VStack {\n            Text(\"Hello, World!\")\n                .padding()\n        }\n    }\n}\n\n// Preview (see in Xcode Canvas)\n#Preview {\n    ContentView()\n}"},
+],
+flashcards:[
+  {q:"What does 'declarative' mean in SwiftUI?",a:"You describe WHAT the UI should look like (not HOW to build it step by step). SwiftUI figures out the rendering."},
+  {q:"What protocol must a SwiftUI view conform to?",a:"View protocol. Every SwiftUI view is a struct with a body property returning some View."},
+  {q:"What is VStack?",a:"A vertical stack container — arranges child views from top to bottom."},
+  {q:"What is HStack?",a:"A horizontal stack container — arranges child views side by side."},
+  {q:"What is ZStack?",a:"A depth stack container — layers views on top of each other (back to front). Perfect for overlays."},
+  {q:"What does Spacer() do?",a:"An invisible flexible view that expands to push content apart or to an edge within a stack."},
+  {q:"What are modifiers?",a:"Methods chained on views to change appearance/behavior. Like .font(.title), .foregroundStyle(.red), .padding()."},
+  {q:"What is .padding() for?",a:"Adds space AROUND a view's content, separating it from its borders or surrounding views."},
+  {q:"What is WindowGroup?",a:"The container in SwiftUI's App protocol that holds the app's main window/scene."},
+  {q:"What file stores app images and colors?",a:".xcassets — the asset catalog. Add images and color sets there, reference by name in code."},
+],
+quiz:[
+  {q:"What must every SwiftUI view have?",opts:["A class declaration","A body property returning some View","An @State variable","A NavigationView"],correct:1,exp:"Every SwiftUI view is a struct conforming to the View protocol, which requires a body property."},
+  {q:"Which stack arranges views horizontally side-by-side?",opts:["VStack","ZStack","HStack","HGroup"],correct:2,exp:"HStack (Horizontal Stack) places views side by side in a row."},
+  {q:"What does Spacer() do in a HStack?",opts:["Adds a border","Pushes content to opposite sides","Hides content","Centers content"],correct:1,exp:"Spacer() fills all available space, pushing adjacent views to the edges of the stack."},
+  {q:"Where do you store app images in an Xcode project?",opts:[".swift files","Main.storyboard",".xcassets catalog","Info.plist"],correct:2,exp:".xcassets is the asset catalog for images, colors, and other assets."},
+  {q:"Which layout creates overlapping/layered views?",opts:["VStack","HStack","ZStack","OverlapStack"],correct:2,exp:"ZStack layers views front-to-back (like pancakes). Perfect for placing text over an image background."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 10 — SWIFTUI STATE & INTERACTIVITY
+// ─────────────────────────────────────────────────────
+{id:10,title:"SwiftUI State & Interactivity",subtitle:"@State, Binding, Button, Toggle, TextField & navigation",
+concepts:[
+  {term:"@State Property Wrapper",def:"@State stores local, mutable data inside a view. When a @State property changes, SwiftUI automatically re-renders the view to reflect the new value. This is SwiftUI's core reactivity mechanism. Always declare @State as private. The view 'owns' this state.",code:"struct CounterView: View {\n    @State private var count = 0  // Local state\n    \n    var body: some View {\n        VStack {\n            Text(\"Count: \\(count)\")\n                .font(.largeTitle)\n            \n            Button(\"Increment\") {\n                count += 1  // Change triggers re-render!\n            }\n            .buttonStyle(.borderedProminent)\n            \n            Button(\"Reset\") {\n                count = 0\n            }\n        }\n        .padding()\n    }\n}"},
+  {term:"Binding ($) — Two-Way Connection",def:"A Binding creates a two-way connection between a @State variable in a parent view and a child view or control. Prefix with $ to create a binding. When the control changes the binding, the @State in the parent updates automatically. Used with Toggle, TextField, Slider, Picker, etc.",code:"struct SettingsView: View {\n    @State private var isOn = false\n    @State private var username = \"\"\n    @State private var volume = 0.5\n    \n    var body: some View {\n        Form {\n            // $ creates a Binding\n            Toggle(\"Notifications\", isOn: $isOn)\n            \n            TextField(\"Username\", text: $username)\n            \n            Slider(value: $volume,\n                   in: 0...1)\n            \n            Text(\"Username: \\(username)\")\n            Text(\"Volume: \\(Int(volume * 100))%\")\n        }\n    }\n}"},
+  {term:"Button & Actions",def:"Buttons trigger code when tapped. Two syntaxes: Button(label) { action } or Button(action: {}) { label }. For simple buttons, buttonStyle() applies pre-built styles. Accessibility: always use clear, descriptive labels.",code:"struct ButtonDemoView: View {\n    @State private var message = \"Tap a button\"\n    \n    var body: some View {\n        VStack(spacing: 20) {\n            Text(message)\n            \n            // Simple button\n            Button(\"Say Hello\") {\n                message = \"Hello!\"\n            }\n            \n            // Button with custom label\n            Button(action: { message = \"Reset\" }) {\n                HStack {\n                    Image(systemName: \"arrow.counterclockwise\")\n                    Text(\"Reset\")\n                }\n            }\n            .buttonStyle(.borderedProminent)\n            .tint(.red)\n        }\n    }\n}"},
+  {term:"Shapes & Visual Modifiers",def:"SwiftUI includes built-in geometric shapes: Circle(), Rectangle(), RoundedRectangle(cornerRadius:), Ellipse(), Capsule(). Apply .fill() for fill color, .stroke() for outline, .overlay() to place something on top. Great for creating visual elements and custom backgrounds.",code:"VStack {\n    // Circle\n    Circle()\n        .fill(.blue)\n        .frame(width: 100, height: 100)\n    \n    // Rounded rectangle (common for cards)\n    RoundedRectangle(cornerRadius: 12)\n        .fill(.orange)\n        .frame(height: 80)\n    \n    // Text on a capsule background\n    Text(\"Badge\")\n        .padding(.horizontal, 16)\n        .padding(.vertical, 8)\n        .background(Capsule().fill(.green))\n        .foregroundStyle(.white)\n    \n    // Stroke only (outline)\n    Circle()\n        .stroke(.red, lineWidth: 3)\n        .frame(width: 60, height: 60)\n}"},
+  {term:"Navigation & Multiple Screens",def:"NavigationStack (iOS 16+) or NavigationView (iOS 15) manages navigation between screens. NavigationLink pushes a new view onto the stack. .navigationTitle() sets the title shown in the navigation bar.",code:"struct AppNavigationView: View {\n    var body: some View {\n        NavigationStack {\n            List {\n                NavigationLink(\"Profile\") {\n                    ProfileView()  // Pushed on tap\n                }\n                NavigationLink(\"Settings\") {\n                    SettingsView()\n                }\n            }\n            .navigationTitle(\"Home\")\n        }\n    }\n}\n\nstruct ProfileView: View {\n    var body: some View {\n        Text(\"Profile Screen\")\n            .navigationTitle(\"Profile\")\n    }\n}"},
+],
+flashcards:[
+  {q:"What does @State do in SwiftUI?",a:"Stores local mutable data in a view. When it changes, SwiftUI automatically re-renders the view to show the new value."},
+  {q:"What is a Binding in SwiftUI?",a:"A two-way connection between a @State variable and a control. Use $ prefix to pass a binding: Toggle(isOn: $isOn)."},
+  {q:"Why use $ prefix?",a:"$ creates a Binding from a @State property. The control can read AND write the value through the binding."},
+  {q:"When does SwiftUI re-render a view?",a:"Whenever a @State (or @Binding, @ObservedObject, @EnvironmentObject) property changes its value."},
+  {q:"What is NavigationStack used for?",a:"Managing a stack of views for navigation. NavigationLink pushes new views onto the stack (back button appears automatically)."},
+  {q:"What does .buttonStyle(.borderedProminent) do?",a:"Applies a pre-built button style — creates a prominent filled button with system coloring."},
+  {q:"Can you change a @State variable directly in the view body?",a:"No — only in event handlers (Button actions, .onAppear, .onChange, etc.). The body should just read state."},
+  {q:"What are the built-in SwiftUI shapes?",a:"Circle(), Rectangle(), RoundedRectangle(cornerRadius:), Ellipse(), Capsule()."},
+],
+quiz:[
+  {q:"What happens when you change a @State property?",opts:["Nothing","The app crashes","SwiftUI re-renders the view automatically","You must call refresh()"],correct:2,exp:"@State is the reactive data source in SwiftUI. Any change triggers an automatic re-render of the view."},
+  {q:"How do you create a binding for a @State variable?",opts:["Use @Binding keyword","Prefix with $","Use .binding() method","Pass it directly"],correct:1,exp:"Prefix with $ to create a Binding: Toggle(isOn: $isOn) passes a two-way binding to the Toggle."},
+  {q:"What is Toggle(\"Dark Mode\", isOn: $darkMode)?",opts:["A button","A switch control bound to darkMode @State","A text label","An animation"],correct:1,exp:"Toggle creates a switch UI element. isOn: $darkMode creates a two-way binding — toggling the switch changes the @State variable."},
+  {q:"Which shape creates a pill/stadium shape?",opts:["RoundedRectangle","Circle","Ellipse","Capsule"],correct:3,exp:"Capsule() creates a rounded rectangle where the corner radius equals half the shorter dimension — a pill/stadium shape."},
+  {q:"What does NavigationLink do?",opts:["Opens a URL","Pushes a new view onto the navigation stack","Creates a hyperlink","Calls a function"],correct:1,exp:"NavigationLink is a tappable element that pushes the destination view onto the NavigationStack when tapped."},
+]},
+
+// ─────────────────────────────────────────────────────
+// UNIT 11 — PRACTICE EXAM
+// ─────────────────────────────────────────────────────
+{id:11,title:"Associate Level Practice Exam",subtitle:"30 exam-style questions covering all topics",
+concepts:[
+  {term:"Exam Strategy",def:"This unit simulates the Swift Associate Level exam. Key tips: 1) Read each question carefully — look for keywords like 'NOT', 'EXCEPT', 'ALWAYS'. 2) Eliminate obviously wrong answers first. 3) For code questions, trace through mentally step by step. 4) Remember: Swift is strongly typed — type mismatches are always errors. 5) Know the difference between value types (struct, enum, Int, String, Array) and reference types (class)."},
+  {term:"Key Things to Remember",def:"let = constant (immutable). var = variable (mutable). Struct = value type (copied). Class = reference type (shared). Optional = can be nil (use ? to declare, if let/guard let to safely use). switch must be exhaustive. for-in loops can iterate ranges, arrays, dictionaries. @State triggers view re-render. Protocol = blueprint of requirements."},
+  {term:"Common Exam Traps",def:"1) Integer division truncates: 7/2 = 3, not 3.5. 2) 1..<5 EXCLUDES 5. 3) Dictionary access returns Optional. 4) Struct copies are independent. 5) Class copies share the same object. 6) guard let makes the value available AFTER the guard. 7) if let makes the value available only INSIDE the block. 8) ** is NOT a valid Swift operator (use pow()). 9) switch in Swift does NOT fall through by default."},
+],
+flashcards:[
+  {q:"What type does Swift infer for: let x = 12.5?",a:"Double — Swift always infers Double (not Float) for decimal literals."},
+  {q:"What is 7 / 2 when both are Int?",a:"3 — integer division truncates the decimal part."},
+  {q:"Is ** a valid Swift operator?",a:"NO — Swift does not have ** for exponentiation. Use pow(base, exponent) from Foundation."},
+  {q:"Does switch fall through by default in Swift?",a:"NO — unlike C/Java, Swift cases do NOT fall through. Each case is independent."},
+  {q:"What type is [\"a\": 1, \"b\": 2]?",a:"Dictionary<String, Int> — or written as [String: Int]."},
+  {q:"Are String, Int, Array value or reference types?",a:"All are VALUE TYPES (structs). Copies are independent. This surprises many coming from other languages."},
+  {q:"What is the result of: [1,2,3].filter { $0 > 1 }.count?",a:"2 — filter keeps 2 and 3, then .count returns 2."},
+  {q:"What does @State private var count = 0 mean?",a:"@State makes count reactive — changing it triggers SwiftUI to re-render the view. private keeps it local."},
+],
+quiz:[
+  {q:"Which keyword is Swift's equivalent of a constant declaration?",opts:["const","val","immutable","let"],correct:3,exp:"Swift uses let for constants (immutable) and var for variables (mutable)."},
+  {q:"What will: var x = 10; var y = x; y += 5; print(x) output?",opts:["15","10","5","Error"],correct:1,exp:"Int is a value type (struct). y is a COPY of x. Changing y does not affect x."},
+  {q:"Which of these is NOT a collection type?",opts:["Array","Set","Dictionary","Tuple"],correct:3,exp:"Tuple is not a collection type. It groups values but doesn't support iteration or standard collection operations."},
+  {q:"What does guard let x = optVal else { return } guarantee?",opts:["optVal is nil","x is available after guard if optVal had a value","x is Optional","The function crashes"],correct:1,exp:"If optVal has a value, x is bound as a non-optional and available for the rest of the function scope."},
+  {q:"var a: Animal = Dog() — Dog overrides speak(). Which speak() runs?",opts:["Animal's speak","Dog's speak","Compile error","Both"],correct:1,exp:"Swift uses dynamic dispatch — the actual type at runtime (Dog) determines which method runs, even through a parent-type variable."},
+  {q:"What is the result of 1...5 in a for loop?",opts:["Runs 4 times","Runs 5 times (1,2,3,4,5)","Runs 6 times","Compile error"],correct:1,exp:"Closed range 1...5 includes both endpoints: 1, 2, 3, 4, 5 — 5 iterations."},
+  {q:"Where must a SwiftUI @State variable be changed?",opts:["Anywhere in body","Only in event handlers/actions","Only in init","Nowhere — it's immutable"],correct:1,exp:"@State should only be mutated in event handlers (Button actions, .onAppear, etc.) — not computed inline in body."},
+  {q:"A struct instance is assigned to a new variable. Changes to the new variable...",opts:["Affect the original","Don't affect the original (it's a copy)","Crash at runtime","Depend on mutating"],correct:1,exp:"Structs are value types — assignment creates an INDEPENDENT copy. Changes are isolated."},
+  {q:"class B: A { override func speak() } — what does override do?",opts:["Creates a new method","Replaces A's speak in B instances","Calls A's speak","Prevents B from using speak"],correct:1,exp:"override replaces the parent class implementation with the subclass's version for instances of B."},
+  {q:"Optional chaining: user?.profile?.name — if profile is nil, result is?",opts:["Crash","nil (Optional.none)","Empty string","user.name"],correct:1,exp:"Optional chaining safely returns nil if any part of the chain is nil — instead of crashing."},
+]},
+];
+
+// ═══════════════════════════════════════════════════════
+// PROGRESS HOOK
+// ═══════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════
+// COLORS PER UNIT
+// ═══════════════════════════════════════════
+const COLORS = ["#ff6b6b","#ffa94d","#ffd43b","#69db7c","#4dabf7","#cc5de8","#f783ac","#a9e34b","#66d9e8","#da77f2","#ff8787"];
+const ICONS = ["🧱","⚙️","🔀","🔧","❓","📦","🏗️","🎭","🖼️","⚡","🧪"];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let state = {
+  screen: 'home',   // home | learn
+  unitId: null,
+  tab: 'concepts',  // concepts | flashcards | practice
+  conceptIdx: 0,
+  cardIdx: 0,
+  cardFlipped: false,
+  deck: [],
+  practiceAnswers: {},
+  practiceSubmitted: [],
+};
+
+// PROGRESS stored in localStorage
+function loadProg() {
+  try { return JSON.parse(localStorage.getItem('swift_pwa_v1') || '{}'); }
+  catch { return {}; }
+}
+function saveProg(p) {
+  try { localStorage.setItem('swift_pwa_v1', JSON.stringify(p)); } catch {}
+}
+function markConceptDone(unitId, idx) {
+  const p = loadProg();
+  if (!p[unitId]) p[unitId] = {};
+  p[unitId][`c${idx}`] = true;
+  saveProg(p);
+}
+function markCardRated(unitId, cardIdx) {
+  const p = loadProg();
+  if (!p[unitId]) p[unitId] = {};
+  p[unitId][`f${cardIdx}`] = true;
+  saveProg(p);
+}
+function getUnitProgress(unitId) {
+  const u = UNITS.find(u => u.id === unitId);
+  const p = loadProg()[unitId] || {};
+  const cDone = u.concepts.filter((_,i) => p[`c${i}`]).length;
+  const fDone = u.flashcards.filter((_,i) => p[`f${i}`]).length;
+  return { cDone, fDone, cTotal: u.concepts.length, fTotal: u.flashcards.length };
+}
+function isUnitStarted(unitId) {
+  const p = loadProg()[unitId] || {};
+  return Object.keys(p).length > 0;
+}
+function isUnitComplete(unitId) {
+  const u = UNITS.find(u => u.id === unitId);
+  const p = loadProg()[unitId] || {};
+  return u.concepts.every((_,i) => p[`c${i}`]) && u.flashcards.every((_,i) => p[`f${i}`]);
+}
+
+// ═══════════════════════════════════════════
+// HOME SCREEN
+// ═══════════════════════════════════════════
+function renderHome() {
+  state.screen = 'home';
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('learn').classList.add('hidden');
+  document.getElementById('backBtn').style.display = 'none';
+  document.getElementById('topUnitNum').textContent = 'SWIFT';
+  document.getElementById('topUnitTitle').textContent = 'Learn to Code';
+
+  // Overall progress
+  const total = UNITS.length;
+  const done = UNITS.filter(u => isUnitComplete(u.id)).length;
+  const started = UNITS.filter(u => isUnitStarted(u.id)).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('overallBar').style.width = pct + '%';
+  document.getElementById('overallPct').textContent = 
+    done > 0 ? `${done} of ${total} units mastered · ${started} in progress` : `${total} units · tap any to begin`;
+  updateProgressRing(pct);
+
+  // Continue button
+  const nextUnit = UNITS.find(u => !isUnitComplete(u.id));
+  const cw = document.getElementById('continueWrap');
+  if (nextUnit) {
+    const col = COLORS[nextUnit.id - 1];
+    cw.innerHTML = `<button class="continue-btn fade-in" style="background:${col};color:#000" onclick="openUnit(${nextUnit.id})">
+      ${isUnitStarted(nextUnit.id) ? '▶ Continue' : '▶ Start'}: ${nextUnit.title}
+    </button>`;
+  } else {
+    cw.innerHTML = `<div style="text-align:center;padding:12px 20px 20px;color:#69db7c;font-weight:700;font-size:16px">🏆 All units complete!</div>`;
+  }
+
+  // Unit list
+  const ul = document.getElementById('unitList');
+  ul.innerHTML = UNITS.map((u, i) => {
+    const col = COLORS[i];
+    const icon = ICONS[i];
+    const complete = isUnitComplete(u.id);
+    const prog = getUnitProgress(u.id);
+    const dots = [0,1,2].map(j => `<div class="dot ${j===0&&prog.cDone>0||j===1&&prog.fDone>0||j===2&&complete ? 'lit' : ''}" style="background-color:${j===0&&prog.cDone>0||j===1&&prog.fDone>0||j===2&&complete ? col : ''}"></div>`).join('');
+    return `<div class="unit-card ${complete?'done':''}" style="${complete?'border-color:'+col+'55;':''};color:${col}" onclick="openUnit(${u.id})">
+      <div class="unit-icon" style="background:${col}22;color:${col}">${icon}</div>
+      <div class="unit-meta">
+        <div class="unit-num-small" style="color:${col}">UNIT ${u.id}</div>
+        <div class="unit-name">${complete ? '✓ ' : ''}${u.title}</div>
+        <div class="unit-sub">${u.subtitle}</div>
+        <div class="unit-dots">${dots}</div>
+      </div>
+      <div class="unit-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+function updateProgressRing(pct) {
+  const circ = 2 * Math.PI * 14;
+  const offset = circ - (pct / 100) * circ;
+  document.getElementById('progressArc').style.strokeDashoffset = offset;
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+// ═══════════════════════════════════════════
+// OPEN UNIT
+// ═══════════════════════════════════════════
+function openUnit(id) {
+  state.unitId = id;
+  state.conceptIdx = 0;
+  const u = UNITS.find(u => u.id === id);
+  const col = COLORS[id - 1];
+  const icon = ICONS[id - 1];
+
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('learn').classList.remove('hidden');
+  document.getElementById('backBtn').style.display = 'flex';
+  document.getElementById('topUnitNum').textContent = icon + ' UNIT ' + id;
+  document.getElementById('topUnitTitle').textContent = u.title;
+
+  // Color the tab bar active state
+  document.querySelectorAll('.tab-pill').forEach(t => t.style.removeProperty('background'));
+
+  switchTab('concepts');
+}
+
+function goHome() {
+  renderHome();
+}
+
+// ═══════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════
+function switchTab(tab) {
+  state.tab = tab;
+  const col = COLORS[state.unitId - 1];
+
+  // Update tab pills
+  ['concepts','flashcards','practice'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (t === tab) {
+      el.classList.add('active');
+      el.style.background = col;
+    } else {
+      el.classList.remove('active');
+      el.style.background = '';
+    }
+  });
+
+  // Show/hide views
+  document.getElementById('concepts-view').classList.toggle('hidden', tab !== 'concepts');
+  document.getElementById('flashcards-view').classList.toggle('hidden', tab !== 'flashcards');
+  document.getElementById('practice-view').classList.toggle('hidden', tab !== 'practice');
+
+  if (tab === 'concepts') renderConcept();
+  if (tab === 'flashcards') renderFlashcards();
+  if (tab === 'practice') startPractice();
+}
+
+// ═══════════════════════════════════════════
+// CONCEPTS
+// ═══════════════════════════════════════════
+function renderConcept() {
+  const u = UNITS.find(u => u.id === state.unitId);
+  const col = COLORS[state.unitId - 1];
+  const i = state.conceptIdx;
+  const c = u.concepts[i];
+  const total = u.concepts.length;
+
+  // Counter & progress
+  document.getElementById('conceptCounter').textContent = `${i+1} of ${total}`;
+  document.getElementById('conceptLabel').textContent = 'Concept';
+  document.getElementById('conceptProgressFill').style.width = ((i+1)/total*100) + '%';
+  document.getElementById('conceptProgressFill').style.background = col;
+
+  // Nav buttons
+  const prev = document.getElementById('prevConcept');
+  const next = document.getElementById('nextConcept');
+  prev.style.display = i === 0 ? 'none' : 'block';
+  prev.style.flex = i === 0 ? '0' : '1';
+  next.style.background = col;
+  next.textContent = i === total - 1 ? 'Done ✓' : 'Next →';
+
+  // Render the concept card
+  const scroll = document.getElementById('conceptScroll');
+  
+  // Build "Why it matters" text from definition (last sentence or key insight)
+  const defParts = c.def.split('. ');
+  const mainDef = defParts.slice(0, -1).join('. ') + (defParts.length > 1 ? '.' : '');
+  const keyInsight = defParts[defParts.length - 1].replace(/\.$/, '');
+
+  let codeHtml = '';
+  if (c.code) {
+    codeHtml = `
+    <div class="code-wrap">
+      <div class="code-header" style="background:${col}22;color:${col}">
+        <span>SWIFT</span>
+        <button class="code-copy" onclick="copyCode(this)" data-code="${encodeURIComponent(c.code)}">copy</button>
+      </div>
+      <div class="code-body">${c.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+    </div>`;
+  }
+
+  scroll.innerHTML = `<div class="concept-card fade-in" style="border-color:${col}33">
+    <div class="concept-tag" style="color:${col}"><span>CONCEPT ${i+1}</span></div>
+    <div class="concept-title">${c.term}</div>
+    <div class="concept-body">${mainDef}</div>
+    ${codeHtml}
+    ${keyInsight && keyInsight !== mainDef ? `
+    <div class="remember-box" style="border-color:${col}44">
+      <div class="remember-label" style="color:${col}">💡 KEY POINT</div>
+      <div class="remember-text">${keyInsight}</div>
+    </div>` : ''}
+  </div>`;
+
+  scroll.scrollTop = 0;
+  markConceptDone(state.unitId, i);
+}
+
+function moveConcept(dir) {
+  const u = UNITS.find(u => u.id === state.unitId);
+  const newIdx = state.conceptIdx + dir;
+  if (newIdx < 0) return;
+  if (newIdx >= u.concepts.length) {
+    // Finished concepts — move to flashcards
+    showToast('Concepts done! Try Review cards 🃏');
+    setTimeout(() => switchTab('flashcards'), 800);
+    return;
+  }
+  state.conceptIdx = newIdx;
+  renderConcept();
+  document.getElementById('conceptScroll').scrollTop = 0;
+}
+
+function copyCode(btn) {
+  const code = decodeURIComponent(btn.dataset.code);
+  navigator.clipboard.writeText(code).catch(() => {});
+  btn.textContent = '✓ copied';
+  setTimeout(() => btn.textContent = 'copy', 1500);
+}
+
+// ═══════════════════════════════════════════
+// FLASHCARDS
+// ═══════════════════════════════════════════
+function renderFlashcards() {
+  const u = UNITS.find(u => u.id === state.unitId);
+  const col = COLORS[state.unitId - 1];
+  
+  if (!state.deck || state.deck.unitId !== state.unitId) {
+    state.deck = { unitId: state.unitId, cards: [...u.flashcards].map((c,i) => ({...c, idx:i})), pos: 0, flipped: false };
+  }
+  
+  const deck = state.deck;
+  const card = deck.cards[deck.pos];
+  const total = deck.cards.length;
+  const pos = deck.pos;
+
+  document.getElementById('fcCounter').textContent = `Card ${pos+1} of ${total}`;
+  document.getElementById('fcProgressFill').style.width = ((pos+1)/total*100) + '%';
+  document.getElementById('fcProgressFill').style.background = col;
+
+  const fc = document.getElementById('flipCard');
+  fc.classList.remove('flipped');
+  deck.flipped = false;
+  document.getElementById('confidenceRow').style.display = 'none';
+
+  document.getElementById('cardQuestion').textContent = card.q;
+  document.getElementById('cardAnswer').textContent = card.a;
+  document.getElementById('cardAnswer').style.color = col;
+}
+
+function flipCard() {
+  const deck = state.deck;
+  if (!deck) return;
+  const fc = document.getElementById('flipCard');
+  if (!deck.flipped) {
+    fc.classList.add('flipped');
+    deck.flipped = true;
+    document.getElementById('confidenceRow').style.display = 'flex';
+    markCardRated(state.unitId, deck.cards[deck.pos].idx);
+  }
+}
+
+function rateCard(rating) {
+  const deck = state.deck;
+  const u = UNITS.find(u => u.id === state.unitId);
+  
+  // Simple spaced repetition: if hard/again, put card back further in deck
+  if (rating <= 1) {
+    const card = deck.cards.splice(deck.pos, 1)[0];
+    const insertAt = Math.min(deck.pos + 3 + rating, deck.cards.length);
+    deck.cards.splice(insertAt, 0, card);
+    showToast(rating === 0 ? 'Card will come back soon' : 'Card will come back in a few');
+  } else {
+    deck.pos++;
+  }
+
+  if (deck.pos >= deck.cards.length) {
+    showToast('All cards reviewed! ✓ Try Practice mode ✍️');
+    deck.pos = 0;
+    setTimeout(() => {
+      deck.cards = [...u.flashcards].map((c,i) => ({...c, idx:i}));
+      renderFlashcards();
+    }, 1000);
+    return;
+  }
+  renderFlashcards();
+}
+
+function shuffleCards() {
+  const u = UNITS.find(u => u.id === state.unitId);
+  state.deck = {
+    unitId: state.unitId,
+    cards: [...u.flashcards].map((c,i) => ({...c, idx:i})).sort(() => Math.random() - 0.5),
+    pos: 0, flipped: false
+  };
+  renderFlashcards();
+  showToast('Cards shuffled!');
+}
+
+// ═══════════════════════════════════════════
+// PRACTICE (ACTIVE RECALL)
+// ═══════════════════════════════════════════
+function startPractice() {
+  const u = UNITS.find(u => u.id === state.unitId);
+  const col = COLORS[state.unitId - 1];
+  state.practiceAnswers = {};
+  state.practiceSubmitted = [];
+
+  document.getElementById('practiceScore').classList.remove('show');
+
+  const qDiv = document.getElementById('practiceQuestions');
+  qDiv.innerHTML = u.quiz.map((q, qi) => {
+    const opts = q.opts.map((opt, oi) => 
+      `<button class="practice-opt" id="opt_${qi}_${oi}" onclick="selectAnswer(${qi},${oi},${q.correct},'${encodeURIComponent(q.exp)}')">
+        <span style="color:${col};font-family:monospace;margin-right:6px">${['A','B','C','D'][oi]}.</span>${opt}
+      </button>`
+    ).join('');
+    return `<div class="practice-q fade-in">
+      <div class="practice-q-num" style="color:${col}">QUESTION ${qi+1} of ${u.quiz.length}</div>
+      <div class="practice-q-text">${q.q}</div>
+      <div class="practice-opts">${opts}</div>
+      <div class="practice-exp" id="exp_${qi}">${decodeURIComponent(encodeURIComponent(q.exp))}</div>
+      <button class="practice-next" id="next_${qi}" style="background:${col}" onclick="nextQ(${qi})">
+        ${qi < u.quiz.length - 1 ? 'Next Question →' : 'See Results'}
+      </button>
+    </div>`;
+  }).join('');
+
+  // Hide all but first
+  u.quiz.forEach((_, i) => {
+    if (i > 0) document.querySelectorAll('.practice-q')[i].style.display = 'none';
+  });
+}
+
+let currentPracticeQ = 0;
+
+function selectAnswer(qi, oi, correct, expEnc) {
+  if (state.practiceSubmitted.includes(qi)) return;
+  state.practiceSubmitted.push(qi);
+  state.practiceAnswers[qi] = oi;
+
+  const col = COLORS[state.unitId - 1];
+  const u = UNITS.find(u => u.id === state.unitId);
+
+  // Mark options
+  u.quiz[qi].opts.forEach((_, i) => {
+    const btn = document.getElementById(`opt_${qi}_${i}`);
+    if (i === correct) btn.classList.add('correct');
+    else if (i === oi && oi !== correct) btn.classList.add('wrong');
+    btn.style.pointerEvents = 'none';
+  });
+
+  // Show explanation
+  const expEl = document.getElementById(`exp_${qi}`);
+  expEl.textContent = '💡 ' + u.quiz[qi].exp;
+  expEl.classList.add('show');
+
+  // Show next button
+  document.getElementById(`next_${qi}`).classList.add('show');
+
+  // Check if done
+  if (Object.keys(state.practiceAnswers).length === u.quiz.length) {
+    setTimeout(showPracticeScore, 300);
+  }
+}
+
+function nextQ(qi) {
+  const u = UNITS.find(u => u.id === state.unitId);
+  const questions = document.querySelectorAll('.practice-q');
+  if (qi < u.quiz.length - 1) {
+    questions[qi + 1].style.display = 'block';
+    questions[qi + 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function showPracticeScore() {
+  const u = UNITS.find(u => u.id === state.unitId);
+  const col = COLORS[state.unitId - 1];
+  const correct = u.quiz.filter((q, i) => state.practiceAnswers[i] === q.correct).length;
+  const total = u.quiz.length;
+  const pct = Math.round(correct / total * 100);
+
+  const scoreEl = document.getElementById('practiceScore');
+  scoreEl.style.borderColor = col;
+  document.getElementById('scoreNum').textContent = `${correct}/${total}`;
+  document.getElementById('scoreNum').style.color = col;
+  document.getElementById('scoreMsg').textContent = 
+    pct >= 90 ? '🏆 Excellent understanding!' :
+    pct >= 70 ? '✅ Good grasp — review any missed concepts' :
+    '📖 Review the Learn tab, then try again';
+  scoreEl.classList.add('show');
+  scoreEl.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderHome();
+
+// ── Service Worker registration (offline support) ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => console.log('[PWA] Swift Learn: offline ready ✓'))
+    .catch(e => console.warn('[PWA] SW failed:', e));
+}
+</script>
+</body>
+</html>
